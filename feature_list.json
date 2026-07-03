@@ -1,0 +1,172 @@
+{
+  "project": "maxserver",
+  "description": "Stack MAX UPCnet (activity stream, OAuth, hub, workers, widget, app mòbil). Brownfield — renovació completa preservant MongoDB + Hub config. Validació obligatòria a PRE (hubpre.upc.edu) abans de cutover PRO.",
+  "packages": [
+    "max",
+    "osiris",
+    "hub",
+    "workers",
+    "ui",
+    "mobile",
+    "infra"
+  ],
+  "rules": {
+    "mode": "brownfield",
+    "one_feature_at_a_time": true,
+    "spec_before_implementation": true,
+    "require_tests_to_close": true,
+    "valid_status": [
+      "pending",
+      "spec_ready",
+      "in_progress",
+      "done",
+      "blocked"
+    ],
+    "valid_types": [
+      "feat",
+      "fix",
+      "debt",
+      "chore"
+    ],
+    "ratchet": "init.sh compara .harness/metrics.json con .harness/baseline.json; el código nuevo no puede empeorar el baseline (no-regresión).",
+    "pre_before_pro": "Toda migración se valida en PRE (https://hubpre.upc.edu/info) antes del cutover PRO. Tenants PRE disponibles: abacus, enginyersbcn, miranza, provital, xaradpd, unite. Ver specs/PROJECT.md §6.3.",
+    "status_flow": "pending -> spec_ready -> (humano aprueba) -> in_progress -> (audits + reviewer + ratchet) -> done"
+  },
+  "features": [
+    {
+      "id": 1,
+      "name": "discovery_map",
+      "type": "chore",
+      "title": "Discovery: mapear el código existente (read-only)",
+      "package": null,
+      "description": "Fase 1: explorer(s) mapean módulos/dependencias; architect escribe specs/PROJECT.md en modo inverso (estado actual + quarantena); product-owner reconstruye specs/DOMAIN.md con reglas '(no validada)'.",
+      "spec": null,
+      "acceptance": [
+        "progress/explore_*.md con el mapa de módulos y dependencias",
+        "specs/PROJECT.md describe el estado ACTUAL + sección Quarantena",
+        "specs/DOMAIN.md con reglas observadas marcadas '(no validada)'"
+      ],
+      "status": "done"
+    },
+    {
+      "id": 2,
+      "name": "baseline_capture",
+      "type": "chore",
+      "title": "Baseline: registro de deuda + activar el gate ratchet",
+      "package": null,
+      "description": "Fase 1-2: guard/accessibility miden salud; se completa specs/BASELINE.md y se publica .harness/metrics.json; ./scripts/harness-baseline.py capture fija los umbrales y pasa el gate a 'ratchet'.",
+      "spec": null,
+      "acceptance": [
+        "specs/BASELINE.md completo (cobertura, lint, seguridad, a11y, bugs, quarantena)",
+        ".harness/metrics.json publicado por la tooling/CI del proyecto",
+        ".harness/baseline.json en status 'ratchet' (./scripts/harness-baseline.py capture)",
+        "./init.sh verde"
+      ],
+      "status": "done"
+    },
+    {
+      "id": 3,
+      "name": "migrate_mongo_plan",
+      "type": "feat",
+      "title": "Spec migración MongoDB sin pérdida de datos",
+      "package": "infra",
+      "description": "Procedimiento mongodump/restore 12 instancias (max_* + osiris_*), upgrade MongoDB 5.0.32→8.x (§10), auth, indexes, rsync var/avatars+var/repository. Dry-run PRE Mongo 8.x (6 tenants §6.3) antes cutover PRO. GridFS diferido → feature 7.",
+      "spec": "specs/migrate_mongo/spec.md",
+      "acceptance": [
+        "specs/migrate_mongo/spec.md aprobado (spec_ready)",
+        "scripts/migrate-mongo/* + docs/migrate-mongo-dryrun-checklist.md",
+        "Plan upgrade 5.0→8.0 en docs/migrate-mongo-upgrade-plan.md",
+        "Dry-run PRE: restore tenant pilot (unite/abacus) Mongo 8.x + smoke OAuth",
+        "Lista 12 instancias → 24 DBs (§3 = PROJECT.md §6.1)"
+      ],
+      "status": "blocked",
+      "notes": "U0 + pilot local abacus DONE. PRE/PRO (U1-U7) deferred al final per decisió humana 2026-06-29. Scripts llestos."
+    },
+    {
+      "id": 4,
+      "name": "migrate_messaging_plan",
+      "type": "feat",
+      "title": "Spec missatgeria: WebSocket gateway + Celery (substitueix STOMP legacy)",
+      "package": "infra",
+      "description": "Especificar substitució de Rabbit STOMP + plugins Erlang per WebSocket gateway amb validació OAuth i workers Celery/Redis. Smoke E2E a PRE (6 tenants §6.3) abans de PRO.",
+      "spec": "specs/migrate_messaging/spec.md",
+      "acceptance": [
+        "specs/migrate_messaging/spec.md",
+        "Decisión documentada: no portar rabbitmq_auth_backend_max ni rabbitmq-stomp custom",
+        "Contracte xat OAuth equivalent al legacy documentat",
+        "Checklist paritat PRE (maxpre) abans de cutover PRO"
+      ],
+      "status": "done",
+      "notes": "MVP local M1 DONE 2026-07-03. Dual tenant + grup 3+ PASS. RF-5/RF-8/PRE deferits. Feature 8 REST converses oberta."
+    },
+    {
+      "id": 5,
+      "name": "migrate_apps_plan",
+      "type": "feat",
+      "title": "Spec desplegament stack nou (max-api, max-auth, hub-api)",
+      "package": "max",
+      "description": "Especificar desplegament FastAPI + max-auth + hub-api amb contract tests v3, nginx, i migració Hub /info. Validació PRE (hubpre.upc.edu/info, 6 tenants) abans de seed 12 dominis PRO.",
+      "spec": "specs/migrate_apps/spec.md",
+      "acceptance": [
+        "Smoke OAuth + API /info + widget embed en PRE (hubpre.upc.edu)",
+        "Hub /info PRE validat amb 6 tenants (abacus, enginyersbcn, miranza, provital, xaradpd, unite)",
+        "Hub /info seed PRO amb 12 dominis actius (sense upc-test/upc/upcnet/ithinkupc)",
+        "JWT secret o plan re-login documentado",
+        "init.sh verde (ratchet)"
+      ],
+      "status": "done",
+      "notes": "MVP local abacus DONE (2026-07-02). Fixes audit RN-1/2/14/16 + G-C1 + tests + doc JWT. PRE smoke §9 diferido - checklist docs/migrate-apps-dryrun-checklist.md. HARNESS APPROVED 2026-07-02."
+    },
+    {
+      "id": 6,
+      "name": "migrate_workers_plan",
+      "type": "feat",
+      "title": "Spec workers Celery (maxbunny + maxtweety)",
+      "package": "workers",
+      "description": "Especificar workers Celery equivalents a maxbunny (conversations, push, syncacl) i maxtweety (Twitter). Smoke conversa + push FCM a PRE abans de PRO.",
+      "spec": "specs/migrate_workers/spec.md",
+      "acceptance": [
+        "Smoke conversación + push FCM en PRE (tenant pilot unite o abacus)",
+        "Validació 6 tenants PRE §6.3 abans cutover PRO",
+        "Workers: conversations, push, syncacl obligatorios; maxtweety incluido (prioridad baja)",
+        "instances.ini restricted_user migrado por instancia",
+        "init.sh verde (ratchet)"
+      ],
+      "status": "spec_ready"
+    },
+    {
+      "id": 7,
+      "name": "migrate_blobs_gridfs",
+      "type": "feat",
+      "title": "Migrar var/avatars + var/repository a GridFS MongoDB",
+      "package": "max",
+      "description": "Després del cutover Mongo PRE/PRO (feature 3, fases C/D) i smoke stack modern estable: ingestar blobs del filesystem a GridFS (buckets avatars + attachments), max-api serveix GET sense rsync. NO barrejar amb feature 3 — rsync es manté fins que aquesta feature estigui spec_ready i validada.",
+      "spec": null,
+      "acceptance": [
+        "Script ingest-blobs-to-gridfs.py amb dry-run i verificació MD5 pre/post",
+        "max-api: GET avatar i adjunts des de GridFS (contracte v3 inalterat)",
+        "Comptador fs.files == fitxers disc per tenant pilot PRE",
+        "Eliminar rsync de copy-files.sh només després sign-off ops"
+      ],
+      "status": "pending"
+    },
+    {
+      "id": 8,
+      "name": "migrate_conversations_rest_plan",
+      "type": "feat",
+      "title": "Paritat REST converses (widget xat complet)",
+      "package": "max",
+      "description": "Implementar endpoints REST v3 converses absents a max-api: llista, crear grup/1:1, historial, afegir/expulsar participant, transferir owner, esborrar/marxar. Requisit per modal «Información del chat» i xat widget complet (STOMP M1 ja a feature 4).",
+      "spec": "specs/migrate_conversations_rest/spec.md",
+      "acceptance": [
+        "RF-1..RF-12 specs/migrate_conversations_rest/spec.md implementats amb tests unitaris",
+        "RF-13 contract test converses a CI (test_conversations_abacus.py)",
+        "Widget modal grup operativa local abacus (rename, add, kick, transfer, leave, delete)",
+        "Historial missatges + talkingIn/lastMessage coherent post-operacions",
+        "init.sh verde (ratchet)"
+      ],
+      "status": "spec_ready",
+      "notes": "Spec complet 2026-07-03. PO+guard spec APPROVED. STOMP grup verificat (Grup Alberto). Implementació max-api pendent."
+    }
+  ]
+}

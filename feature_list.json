@@ -165,8 +165,8 @@
         "Historial missatges + talkingIn/lastMessage coherent post-operacions",
         "init.sh verde (ratchet)"
       ],
-      "status": "spec_ready",
-      "notes": "Spec complet 2026-07-03. PO+guard spec APPROVED. STOMP grup verificat (Grup Alberto). Implementació max-api pendent."
+      "status": "done",
+      "notes": "Spec complet 2026-07-03. PO+guard spec APPROVED. Implementació max-api RF-1..RF-13 en curs."
     }
   ]
 }

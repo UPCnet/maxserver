@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+    <meta charset="UTF-8">
+    <title>Decisió de modernització — MAX stack (maxserver)</title>
+    <style>
+        @page { margin: 2cm; size: A4; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            line-height: 1.55;
+            color: #333;
+            max-width: 210mm;
+            margin: 0 auto;
+            padding: 20px;
+            background: white;
+            font-size: 11pt;
+        }
+        h1 {
+            color: #1a365d;
+            border-bottom: 3px solid #3182ce;
+            padding-bottom: 10px;
+            font-size: 26px;
+            page-break-after: avoid;
+        }
+        h2 {
+            color: #2c5282;
+            margin-top: 28px;
+            font-size: 19px;
+            border-left: 4px solid #3182ce;
+            padding-left: 12px;
+            page-break-after: avoid;
+        }
+        h3 {
+            color: #2d3748;
+            margin-top: 18px;
+            font-size: 15px;
+            page-break-after: avoid;
+        }
+        table {
+            border-collapse: collapse;
+            width: 100%;
+            margin: 16px 0;
+            page-break-inside: avoid;
+            font-size: 10pt;
+        }
+        th, td {
+            border: 1px solid #cbd5e0;
+            padding: 8px 10px;
+            text-align: left;
+            vertical-align: top;
+        }
+        th {
+            background-color: #3182ce;
+            color: white;
+        }
+        tr:nth-child(even) { background-color: #f7fafc; }
+        .meta {
+            background: #edf2f7;
+            padding: 16px;
+            border-radius: 6px;
+            margin-bottom: 24px;
+            font-size: 10.5pt;
+        }
+        .decision-box {
+            background: #ebf8ff;
+            border: 2px solid #3182ce;
+            padding: 18px;
+            border-radius: 6px;
+            margin: 20px 0;
+            page-break-inside: avoid;
+        }
+        .decision-box strong { color: #1a365d; font-size: 13pt; }
+        .success {
+            background: #f0fff4;
+            border-left: 4px solid #38a169;
+            padding: 14px;
+            margin: 14px 0;
+            page-break-inside: avoid;
+        }
+        .warning {
+            background: #fffff0;
+            border-left: 4px solid #d69e2e;
+            padding: 14px;
+            margin: 14px 0;
+            page-break-inside: avoid;
+        }
+        .danger {
+            background: #fff5f5;
+            border-left: 4px solid #e53e3e;
+            padding: 14px;
+            margin: 14px 0;
+            page-break-inside: avoid;
+        }
+        .info {
+            background: #ebf8ff;
+            border-left: 4px solid #3182ce;
+            padding: 14px;
+            margin: 14px 0;
+            page-break-inside: avoid;
+        }
+        .page-break { page-break-after: always; }
+        ul, ol { margin-left: 18px; }
+        li { margin-bottom: 6px; }
+        .toc {
+            background: #f7fafc;
+            border: 1px solid #e2e8f0;
+            padding: 18px;
+            margin: 20px 0;
+            border-radius: 6px;
+        }
+        .toc ul { list-style: none; margin-left: 0; }
+        .toc li { margin-bottom: 6px; }
+        pre {
+            background: #2d3748;
+            color: #e2e8f0;
+            padding: 12px;
+            border-radius: 4px;
+            font-size: 9pt;
+            overflow-x: auto;
+            page-break-inside: avoid;
+            white-space: pre-wrap;
+        }
+        code { background: #edf2f7; padding: 1px 4px; border-radius: 3px; font-size: 9.5pt; }
+        .footer-note {
+            margin-top: 40px;
+            padding-top: 12px;
+            border-top: 1px solid #e2e8f0;
+            font-size: 9pt;
+            color: #718096;
+        }
+    </style>
+</head>
+<body>
+
+<div class="meta">
+    <strong>Document:</strong> Decisió d'arquitectura — renovació tecnològica MAX stack<br>
+    <strong>Projecte:</strong> maxserver (UPCnet — activity stream, OAuth, Hub, workers, ushare)<br>
+    <strong>Data:</strong> 23 de juny de 2026<br>
+    <strong>Versió:</strong> 1.0<br>
+    <strong>Estat:</strong> Proposta de decisió (pendent validació direcció / stakeholders)
+</div>
+
+<h1>Renovació tecnològica maxserver</h1>
+<p style="font-size: 13pt; color: #4a5568;">
+    Justificació de la decisió de <strong>modernitzar el stack MAX</strong> (API, autenticació, temps real, workers, Hub i desplegament)
+    mantenint el contracte funcional amb clients existents (ushare, widget, uLearn/Plone).
+</p>
+
+<div class="decision-box">
+    <strong>Decisió proposada</strong><br><br>
+    Executar una <strong>renovació tecnològica completa</strong> del maxserver: reescriure el stack sobre
+    <strong>Python 3.12+, FastAPI, MongoDB, Redis, Docker/Kubernetes</strong>, amb gateway WebSocket per al xat
+    i adapter OAuth compatible amb Osiris — <strong>abans</strong> de migrar les dades de producció (MongoDB + configuració Hub).<br><br>
+    <strong>No</strong> es proposa mantenir el codi actual (Python 2.7 / Pyramid 1.5) com a estat final.<br>
+    <strong>No</strong> es proposa una simple «lift-and-shift» del codi legacy a nous servidors sense modernitzar runtime.<br>
+    <strong>Sí</strong> es preserva el contracte API MAX v3 i el endpoint <code>/info</code> del Hub per no trencar ushare ni integracions Plone.
+</div>
+
+<div class="toc">
+    <h2 style="margin-top: 0; border: none; padding: 0;">Índex</h2>
+    <ul>
+        <li>1. Context i situació actual</li>
+        <li>2. Per què cal decidir ara</li>
+        <li>3. Requisits i criteris de decisió</li>
+        <li>4. Opcions avaluades</li>
+        <li>5. Arquitectura objectiu proposada</li>
+        <li>6. Pla per fases</li>
+        <li>7. Riscos i mitigacions</li>
+        <li>8. Coordinació amb uLearn Comunitats</li>
+        <li>9. Costos i beneficis</li>
+        <li>10. Conclusió i pròxims passos</li>
+    </ul>
+</div>
+
+<div class="page-break"></div>
+
+<h2>1. Context i situació actual</h2>
+
+<p><strong>MAX</strong> (Activity Stream and Subscription Enhanced Engine) és la plataforma social d'UPCnet:
+activity stream, subscripcions a comunitats, xat en temps real, notificacions push i integració amb uLearn/Plone.
+El repositori <strong>maxserver</strong> conté el buildout de desplegament de tot l'ecosistema.</p>
+
+<h3>1.1. Què fa el sistema avui</h3>
+<table>
+    <tr><th>Capa</th><th>Funció</th><th>Consumidors</th></tr>
+    <tr><td>MAX API v3</td><td>Activitats, comentaris, likes, contexts, xat (REST)</td><td>Widget web, ushare, Plone syncacl</td></tr>
+    <tr><td>Osiris OAuth</td><td>Tokens JWT, validació per petició</td><td>MAX, widget, ushare, Hub</td></tr>
+    <tr><td>uLearn Hub</td><td>Registre multi-tenant de dominis → URL MAX/Plone</td><td>ushare (<code>/info</code>), admin intern</td></tr>
+    <tr><td>maxbunny / maxtweety</td><td>Workers: xat STOMP, push FCM, sync ACL, Twitter</td><td>Infra interna</td></tr>
+    <tr><td>max.ui5.js</td><td>Widget activity stream embeddable</td><td>Hub, portals clients</td></tr>
+    <tr><td>ushare</td><td>App mòbil Ionic/Angular</td><td>Usuaris finals (~17 dominis actius)</td></tr>
+</table>
+
+<h3>1.2. Stack tècnic actual (juny 2026)</h3>
+<table>
+    <tr><th>Capa</th><th>Tecnologia</th><th>Estat</th></tr>
+    <tr><td>Runtime API / OAuth / Workers</td><td><strong>Python 2.7</strong>, Pyramid 1.5, gevent, pymongo antic</td><td><strong>EOL</strong> — sense suport des de 2020</td></tr>
+    <tr><td>Desplegament</td><td>zc.buildout 2.13, supervisord, chaussette/gunicorn</td><td>Obsolet; difícil reproduir en ARM64</td></tr>
+    <tr><td>Hub admin</td><td>Pyramid + ZODB + AngularJS 1.x</td><td><strong>AngularJS EOL</strong></td></tr>
+    <tr><td>Widget</td><td>jQuery, Grunt, STOMP over WebSocket</td><td>Stack frontend antic</td></tr>
+    <tr><td>Missatgeria</td><td>RabbitMQ 3.3.5 + plugins Erlang custom (<code>rabbitmq_auth_backend_max</code>)</td><td>Legacy; manteniment costós</td></tr>
+    <tr><td>Dades</td><td>MongoDB 5.0.32 (Docker), fitxers var/avatars</td><td>Operatiu; cal preservar en migració</td></tr>
+    <tr><td>Infra prod</td><td>everdell (apps), chandler (workers), Docker (Mongo + Rabbit)</td><td>Operatiu</td></tr>
+    <tr><td>Mobile</td><td>ushare — Ionic 7, Angular 16</td><td>Modern; mantenir</td></tr>
+</table>
+
+<h3>1.3. Abast en producció</h3>
+<ul>
+    <li><strong>Multi-tenant:</strong> múltiples instàncies MAX (<code>max.upcnet.es/{client}</code>) amb MongoDB per instància (<code>max_*</code>, <code>osiris_*</code>).</li>
+    <li><strong>Hub:</strong> <a href="https://hub.ulearn.upcnet.es/info">hub.ulearn.upcnet.es/info</a> serveix ~17 dominis (upc, upcnet, abacus, demoupcnet, enginyersbcn, medichem, unite…).</li>
+    <li><strong>Config Hub:</strong> font operativa <code>ulearnhub_defaults.json</code> a everdell (editat cada nou client) → recarrega ZODB (<code>Data.fs</code>) → <code>/info</code>.</li>
+    <li><strong>Integració Plone:</strong> syncacl des de comunitats uLearn cap a MAX via Hub + workers.</li>
+</ul>
+
+<div class="page-break"></div>
+
+<h2>2. Per què cal decidir ara</h2>
+
+<div class="danger">
+    <strong>Risc 1 — Seguretat i EOL.</strong> Python 2.7 i AngularJS 1.x no reben patches de seguretat.
+    Cada mes que passa augmenta l'exposició i la dificultat de trobar perfils que mantinguin el codi.
+</div>
+
+<div class="danger">
+    <strong>Risc 2 — Deute tècnic compostat.</strong> El stack actual acumula dependències obsoletes
+    (Pyramid 1.5, pika 0.9, plugins Rabbit Erlang custom, buildout zc) que ja fallen en entorns moderns
+    (p.ex. macOS ARM64 — deps comentades a <code>versions.cfg</code>).
+</div>
+
+<div class="warning">
+    <strong>Risc 3 — Coneixement concentrat.</strong> Desplegament fragmentat (everdell + chandler + Docker),
+    configuració a mà (<code>mongoauth.cfg</code>, <code>ulearnhub_defaults.json</code> fora de git),
+    codi prod del Hub amb extensions no versionades al repo — alta dependència d'operacions individuals.
+</div>
+
+<div class="warning">
+    <strong>Risc 4 — Coordinació amb uLearn.</strong> La renovació de uLearn Comunitats cap a Plone 6 + Volto
+    assumeix una capa MAX moderna i estable. Mantenir MAX legacy en paral·lel duplica risc i cost de integració.
+</div>
+
+<div class="info">
+    <strong>Oportunitat.</strong> La migració d'infraestructura (nou entorn Docker, everdell/chandler)
+    és el moment natural per modernitzar runtime — fer només lift-and-shift del codi Python 2
+    postposaria el problema i doblaria l'esforç (migrar infra + tornar a migrar codi).
+</div>
+
+<h2>3. Requisits i criteris de decisió</h2>
+
+<table>
+    <tr><th>Criteri</th><th>Prioritat</th><th>Descripció</th></tr>
+    <tr><td><strong>Continuïtat de servei</strong></td><td>Alta</td><td>Cap pèrdua de dades MongoDB ni interrupció no planificada</td></tr>
+    <tr><td><strong>Compatibilitat clients</strong></td><td>Alta</td><td>ushare, widget i syncacl Plone continuen funcionant (API v3, <code>/info</code> Hub)</td></tr>
+    <tr><td><strong>Durabilitat stack</strong></td><td>Alta</td><td>Python 3 LTS, frameworks amb comunitat activa, sense EOL immediat</td></tr>
+    <tr><td><strong>Mantenibilitat</strong></td><td>Alta</td><td>Docker/K8s, CI, tests de contracte, documentació OpenAPI</td></tr>
+    <tr><td><strong>Multi-tenant</strong></td><td>Alta</td><td>Preservar model d'instàncies per client</td></tr>
+    <tr><td><strong>Auth heterogeni</strong></td><td>Mitjana</td><td>Suport LDAP, Azure AD i adapter Osiris legacy</td></tr>
+    <tr><td><strong>Cost d'implementació</strong></td><td>Mitjana</td><td>Esforç significatiu però inferior a reescriptura repetida</td></tr>
+</table>
+
+<div class="page-break"></div>
+
+<h2>4. Opcions avaluades</h2>
+
+<table>
+    <tr>
+        <th>Opció</th>
+        <th>Descripció</th>
+        <th>Pros</th>
+        <th>Contres</th>
+        <th>Verdict</th>
+    </tr>
+    <tr>
+        <td><strong>A. Status quo</strong></td>
+        <td>Mantenir Python 2.7 + Pyramid + Rabbit STOMP + buildout</td>
+        <td>Cap esforç de renovació</td>
+        <td>EOL, risc seguretat, impossibilitat evolucionar, cost operatiu creixent</td>
+        <td><strong>Rebutjada</strong></td>
+    </tr>
+    <tr>
+        <td><strong>B. Lift-and-shift</strong></td>
+        <td>Migrar infra (Mongo/Rabbit/hosts) sense canviar codi</td>
+        <td>Menor risc funcional a curt termini</td>
+        <td>No resol EOL; caldrà segona migració runtime; doble cost</td>
+        <td><strong>Rebutjada</strong> com a solució final</td>
+    </tr>
+    <tr>
+        <td><strong>C. Upgrade incremental Pyramid 3</strong></td>
+        <td>Portar codi a Python 3 mantenint Pyramid</td>
+        <td>Menys canvi d'arquitectura</td>
+        <td>Quasi mateix esforç que reescriptura; Pyramid poc adoptat avui; no modernitza frontend ni STOMP</td>
+        <td><strong>Rebutjada</strong></td>
+    </tr>
+    <tr>
+        <td><strong>D. Renovació completa (strangler)</strong></td>
+        <td>FastAPI + Python 3.12 + Redis/WebSocket + Docker; migrar dades després</td>
+        <td>Stack modern; tests contracte v3; elimina Rabbit STOMP legacy; alineat amb uLearn</td>
+        <td>Inversió inicial; cal adapter OAuth multi-IdP</td>
+        <td><strong>Seleccionada</strong></td>
+    </tr>
+</table>
+
+<h2>5. Arquitectura objectiu proposada</h2>
+
+<pre>
+Avui (legacy)                         Objectiu (renovació)
+─────────────────                     ─────────────────────
+Python 2.7 + Pyramid 1.5         →    Python 3.12 + FastAPI
+Osiris OAuth casolà              →    max-auth (adapter Osiris + Azure/LDAP)
+Rabbit STOMP + plugins Erlang    →    WebSocket gateway + Redis
+maxbunny multiprocess            →    Celery 5 + Redis
+zc.buildout + supervisord        →    Docker Compose / Kubernetes
+ulearnhub Pyramid + AngularJS    →    hub-api FastAPI + Angular 20
+max.ui5.js jQuery/STOMP          →    Widget modern (Vite/TS) o adapter temporal
+MongoDB max_* + osiris_*         →    Mateix MongoDB (mongodump/restore)
+Hub config (JSON + Data.fs)      →    MongoDB hub_* + seed des de JSON prod
+</pre>
+
+<h3>5.1. Principi strangler amb contracte estable</h3>
+<ul>
+    <li>Els clients (ushare, widget, Plone) <strong>no canvien</strong> fins validar paritat: mateixes URLs, headers OAuth, JSON ActivityStreams.</li>
+    <li>Es construeix el nou stack amb <strong>contract tests</strong> contra <code>max.beta.upcnet.es</code> i Hub prod.</li>
+    <li>Les dades MongoDB es migren <strong>després</strong> de validar funcionalment a l'entorn <strong>PRE</strong> (<a href="https://hubpre.upc.edu/info">hubpre.upc.edu/info</a>).</li>
+</ul>
+
+<h3>5.2. Dades a preservar (3 fonts)</h3>
+<table>
+    <tr><th>Font</th><th>Contingut</th><th>Acció migració</th></tr>
+    <tr><td>MongoDB <code>max_*</code></td><td>Activitats, usuaris, contexts, xat, push tokens</td><td><code>mongodump</code> / restore</td></tr>
+    <tr><td>MongoDB <code>osiris_*</code></td><td>Tokens JWT OAuth</td><td><code>mongodump</code> / restore (o re-login planificat)</td></tr>
+    <tr><td><code>ulearnhub_defaults.json</code></td><td>Config dominis clients (font ops)</td><td>Copiar everdell → seed hub-api</td></tr>
+    <tr><td>Filesystem <code>var/avatars</code>, repository</td><td>Fitxers adjunts i avatars</td><td>Copiar amb apps</td></tr>
+</table>
+
+<h3>5.3. Entorn PRE (validació abans de migració PRO)</h3>
+
+<div class="info">
+    <strong>Regla:</strong> abans de qualsevol cutover a producció (everdell/chandler), cal validar el stack nou
+    <strong>sencer</strong> a l'entorn PRE existent. No es toca PRO fins aprovació PRE OK.
+</div>
+
+<table>
+    <tr><th>Recurs PRE</th><th>URL</th></tr>
+    <tr><td>Hub <code>/info</code></td><td><a href="https://hubpre.upc.edu/info">hubpre.upc.edu/info</a></td></tr>
+    <tr><td>MAX API</td><td><code>https://maxpre.upc.edu/{instance}</code></td></tr>
+    <tr><td>OAuth</td><td><code>https://oauthpre.upc.edu/{instance}</code></td></tr>
+    <tr><td>MongoDB</td><td><code>mongodbmaxpre.upc.edu</code> (Docker 5.0.32)</td></tr>
+    <tr><td>RabbitMQ</td><td><code>rabbitmqmax.pre.upc.edu</code></td></tr>
+</table>
+
+<p><strong>Limitació:</strong> no totes les instàncies de producció existeixen a hubpre.
+Les proves de migració es fan amb els <strong>6 tenants PRE disponibles</strong>:</p>
+
+<table>
+    <tr><th>Instància PRE</th><th>Notes</th></tr>
+    <tr><td><code>abacus</code></td><td>Paritat amb prod</td></tr>
+    <tr><td><code>enginyersbcn</code></td><td>Paritat amb prod</td></tr>
+    <tr><td><code>miranza</code></td><td>Només PRE</td></tr>
+    <tr><td><code>provital</code></td><td>Paritat amb prod</td></tr>
+    <tr><td><code>xaradpd</code></td><td>Només PRE (equivalent funcional <code>apdcat</code> prod)</td></tr>
+    <tr><td><code>unite</code></td><td>Paritat amb prod — tenant pilot recomanat</td></tr>
+</table>
+
+<p>Instàncies prod sense equivalent PRE (<code>demoupcnet</code>, <code>medichem</code>, <code>nanomol</code>,
+<code>generali</code>, <code>blanquerna</code>, <code>aspb</code>, <code>evca</code>, <code>apdcat</code>):
+validació indirecta via contract tests + tenants PRE; cutover PRO per tenant un cop PRE OK.</p>
+
+<div class="page-break"></div>
+
+<h2>6. Pla per fases</h2>
+
+<table>
+    <tr><th>Fase</th><th>Què</th><th>Entregable</th><th>Dades prod?</th></tr>
+    <tr><td><strong>A</strong></td><td>Fonaments</td><td>FastAPI skeleton, contract tests v3, Docker dev (Mongo buit + Redis)</td><td>No</td></tr>
+    <tr><td><strong>B</strong></td><td>Paritat funcional</td><td>API v3, auth adapter, WebSocket xat, workers Celery</td><td>No</td></tr>
+    <tr><td><strong>C</strong></td><td>Validació PRE</td><td>Restore Mongo a PRE; smoke OAuth/REST/xat/push/syncacl sobre 6 tenants (<code>abacus</code>, <code>enginyersbcn</code>, <code>miranza</code>, <code>provital</code>, <code>xaradpd</code>, <code>unite</code>)</td><td>PRE</td></tr>
+    <tr><td><strong>D</strong></td><td>Cutover PRO</td><td>mongodump + DNS/nginx; Hub JSON 12 dominis; rollback documentat — <strong>només després PRE OK</strong></td><td>Sí</td></tr>
+</table>
+
+<div class="success">
+    <strong>Estratègia acordada:</strong> modernitzar stack complet → validar a PRE (§5.3) → després migrar dades a PRO.
+    Això redueix el risc de migrar dades a un codi encara no validat.
+</div>
+
+<h2>7. Riscos i mitigacions</h2>
+
+<table>
+    <tr><th>Risc</th><th>Impacte</th><th>Mitigació</th></tr>
+    <tr><td>Pèrdua dades MongoDB</td><td>Alt</td><td>mongodump pre-cutover; restore PRE; rollback plan</td></tr>
+    <tr><td>Trencar ushare / widget</td><td>Alt</td><td>Contract tests API v3 + smoke PRE (6 tenants) abans de PRO</td></tr>
+    <tr><td>Auth multi-IdP (Azure, LDAP)</td><td>Mitjà</td><td>Adapter Osiris-compatible; no dependre d'un IdP concret fins validar amb infra</td></tr>
+    <tr><td>Subestimar esforç Hub prod</td><td>Mitjà</td><td>Spec des de <code>/info</code> live (no només repo); JSON everdell com a font</td></tr>
+    <tr><td>Paràlisi per anàlisi</td><td>Baix</td><td>Discovery completat (Fase 1 brownfield); començar per contract tests</td></tr>
+</table>
+
+<h2>8. Coordinació amb uLearn Comunitats</h2>
+
+<p>La renovació de <strong>uLearn Comunitats</strong> (Plone 6 + Volto) depèn d'una capa MAX estable:</p>
+<ul>
+    <li><strong>syncacl:</strong> Plone → Hub → workers → MAX subscriptions — cal API i Hub compatibles.</li>
+    <li><strong>Activity stream:</strong> widget o successor integrat a Volto — cal contracte REST estable.</li>
+    <li><strong>ushare:</strong> compartida entre MAX i Plone — <code>plone_server_url</code> i <code>max_server_url</code> des de Hub <code>/info</code>.</li>
+</ul>
+
+<div class="info">
+    Modernitzar maxserver <strong>abans o en paral·lel</strong> amb uLearn redueix el risc d'integrar Volto
+    amb una API social obsoleta i sense suport.
+</div>
+
+<h2>9. Costos i beneficis</h2>
+
+<h3>9.1. Cost de no fer res (anualitzat, qualitatiu)</h3>
+<ul>
+    <li>Manteniment reactiva sobre stack EOL (seguretat, compatibilitat OS, deps).</li>
+    <li>Dificultat per incorporar nous clients o funcionalitats (Azure AD, millores xat, observabilitat).</li>
+    <li>Risc d'incident no patchable (Python 2, AngularJS, Rabbit 3.3.5).</li>
+    <li>Coneixement no documentat (config Hub, plugins Erlang) — bus factor elevat.</li>
+</ul>
+
+<h3>9.2. Beneficis de la renovació</h3>
+<ul>
+    <li><strong>Seguretat:</strong> runtime amb suport actiu i patches.</li>
+    <li><strong>Mantenibilitat:</strong> FastAPI + OpenAPI + Docker + CI; onboarding més ràpid.</li>
+    <li><strong>Escalabilitat:</strong> WebSocket + Redis en lloc de STOMP/Rabbit custom per browser.</li>
+    <li><strong>Observabilitat:</strong> stack modern compatible amb métriques, logs estructurats, tracing.</li>
+    <li><strong>Alineació producte:</strong> base sòlida per uLearn Volto, ushare i futurs clients.</li>
+    <li><strong>Reducció deute:</strong> eliminació de paquets en quarantena (bigmax, max.ui.js, plugins Erlang…).</li>
+</ul>
+
+<div class="page-break"></div>
+
+<h2>10. Conclusió i pròxims passos</h2>
+
+<div class="decision-box">
+    <strong>Recomanació</strong><br><br>
+    Aprovar la <strong>renovació tecnològica completa del maxserver</strong> (opció D),
+    amb estratègia strangler, preservació de dades MongoDB i compatibilitat API v3 / Hub <code>/info</code>.<br><br>
+    El cost d'ajornar la decisió supera el cost planificat de la renovació, atès l'EOL del stack actual
+    i la dependència de clients en producció (~17 dominis Hub, ushare, integracions Plone).
+</div>
+
+<h3>Pròxims passos (si s'aprova)</h3>
+<ol>
+    <li>Validar amb infra: IdPs disponibles (Azure AD, LDAP externs).</li>
+    <li>Escriure spec de paritat API MAX v3 + contract tests automatitzats.</li>
+    <li>Scaffold <code>packages/max-api</code>, <code>max-auth</code>, <code>max-realtime</code> amb Docker Compose.</li>
+    <li>Copiar <code>ulearnhub_defaults.json</code> de everdell i documentar contracte <code>/info</code> prod.</li>
+    <li>Restore Mongo PRE i smoke tests sobre 6 tenants (§5.3) abans de cutover PRO.</li>
+</ol>
+
+<h3>Documentació de suport</h3>
+<ul>
+    <li>Discovery brownfield: <code>progress/explore_*.md</code>, <code>specs/PROJECT.md</code></li>
+    <li>Pla tècnic stack modern: pla intern «Stack modern MAX»</li>
+    <li>API referència: <a href="https://max.beta.upcnet.es/docs/v3/ca/index.html">max.beta.upcnet.es/docs/v3/ca</a></li>
+    <li>Hub prod: <a href="https://hub.ulearn.upcnet.es/info">hub.ulearn.upcnet.es/info</a></li>
+    <li>Hub PRE (validació): <a href="https://hubpre.upc.edu/info">hubpre.upc.edu/info</a></li>
+</ul>
+
+<div class="footer-note">
+    Document generat a partir del discovery brownfield maxserver (juny 2026).<br>
+    Repositori: github.com/UPCnet/maxserver · Coordinació: renovació uLearn Comunitats (Plone 6 + Volto).
+</div>
+
+</body>
+</html>

@@ -1,0 +1,27 @@
+---
+description: Arnés harness — spec-first, feature_list y paquetes del monorepo
+alwaysApply: true
+---
+
+# Spec-first (harness)
+
+1. Lee `AGENTS.md`, `feature_list.json`, `progress/current.md`, `specs/PROJECT.md`.
+2. **No implementes** si la feature no está en `spec_ready` (humano ha aprobado el spec).
+3. Una sola feature `in_progress` a la vez.
+4. Cada feature tiene `package` ∈ `packages[]` (definido en `specs/PROJECT.md`) — solo toca esa carpeta.
+5. Antes de cerrar trabajo: `./init.sh` en raíz debe pasar.
+6. Estado en disco: `progress/impl_<feature>.md` + `progress/manual_<feature>.md`; en chat, `done -> progress/impl_x.md + progress/manual_x.md`.
+7. Abans del reviewer: `product-owner` (`.cursor/agents/product-owner.md`),
+   `guard` (`.cursor/agents/guard.md`) i `accessibility`
+   (`.cursor/agents/accessibility.md`, si UI) — spec post-architect, codi
+   post-implementer; sortida a `progress/po_spec_*.md`, `progress/po_code_*.md`,
+   `progress/guard_spec_*.md`, `progress/guard_code_*.md`,
+   `progress/a11y_spec_*.md` i `progress/a11y_code_*.md`. Post-review APPROVED:
+   `product-owner` Modo D actualitza `specs/DOMAIN.md`.
+8. Tras review `APPROVED`: `./scripts/feature-close.sh <id>-<name>` (commit + `done`; el humano puede pedir «aprova la feature N»).
+
+**Prompts típicos del humano:**
+- «define el spec del proyecto» → architect Modo A → product-owner Modo A (`specs/DOMAIN.md`)
+- «analiza estos mockups» / «genera la UI spec» → rol lead-designer (`.cursor/agents/lead-designer.md`); él invoca ui-interpreter si cal; requiere modelo con visión
+- «genera el spec de la feature N» → lead-designer (si capturas/UI) → architect Modo B → product-owner (spec) + guard (spec) + accessibility (spec, si UI) → `spec_ready`
+- «implementa la feature N» → implementer solo si `spec_ready` → product-owner (code) + guard (code) + accessibility (code, si UI) → reviewer → product-owner Modo D

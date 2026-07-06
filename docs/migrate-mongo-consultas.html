@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Consultas MongoDB local — MAX / Osiris</title>
+    <style>
+        @page { margin: 2cm; size: A4; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            line-height: 1.55;
+            color: #333;
+            max-width: 210mm;
+            margin: 0 auto;
+            padding: 20px;
+            background: white;
+            font-size: 11pt;
+        }
+        h1 {
+            color: #1a365d;
+            border-bottom: 3px solid #3182ce;
+            padding-bottom: 10px;
+            font-size: 26px;
+            page-break-after: avoid;
+        }
+        h2 {
+            color: #2c5282;
+            margin-top: 28px;
+            font-size: 19px;
+            border-left: 4px solid #3182ce;
+            padding-left: 12px;
+            page-break-after: avoid;
+        }
+        h3 {
+            color: #2d3748;
+            margin-top: 18px;
+            font-size: 15px;
+            page-break-after: avoid;
+        }
+        table {
+            border-collapse: collapse;
+            width: 100%;
+            margin: 16px 0;
+            page-break-inside: avoid;
+            font-size: 10pt;
+        }
+        th, td {
+            border: 1px solid #cbd5e0;
+            padding: 8px 10px;
+            text-align: left;
+            vertical-align: top;
+        }
+        th {
+            background-color: #3182ce;
+            color: white;
+        }
+        tr:nth-child(even) { background-color: #f7fafc; }
+        .meta {
+            background: #edf2f7;
+            padding: 16px;
+            border-radius: 6px;
+            margin-bottom: 24px;
+            font-size: 10.5pt;
+        }
+        .info {
+            background: #ebf8ff;
+            border-left: 4px solid #3182ce;
+            padding: 14px;
+            margin: 14px 0;
+            page-break-inside: avoid;
+        }
+        .warning {
+            background: #fffff0;
+            border-left: 4px solid #d69e2e;
+            padding: 14px;
+            margin: 14px 0;
+            page-break-inside: avoid;
+        }
+        .danger {
+            background: #fff5f5;
+            border-left: 4px solid #e53e3e;
+            padding: 14px;
+            margin: 14px 0;
+            page-break-inside: avoid;
+        }
+        .page-break { page-break-after: always; }
+        ul, ol { margin-left: 18px; }
+        li { margin-bottom: 6px; }
+        .toc {
+            background: #f7fafc;
+            border: 1px solid #e2e8f0;
+            padding: 18px;
+            margin: 20px 0;
+            border-radius: 6px;
+        }
+        .toc ul { list-style: none; margin-left: 0; }
+        .toc li { margin-bottom: 6px; }
+        pre {
+            background: #2d3748;
+            color: #e2e8f0;
+            padding: 12px;
+            border-radius: 4px;
+            font-size: 9pt;
+            overflow-x: auto;
+            page-break-inside: avoid;
+            white-space: pre-wrap;
+        }
+        code { background: #edf2f7; padding: 1px 4px; border-radius: 3px; font-size: 9.5pt; }
+        .footer-note {
+            margin-top: 40px;
+            padding-top: 12px;
+            border-top: 1px solid #e2e8f0;
+            font-size: 9pt;
+            color: #718096;
+        }
+    </style>
+</head>
+<body>
+
+<div class="meta">
+    <strong>Documento:</strong> Guía de consultas MongoDB local — MAX / Osiris<br>
+    <strong>Proyecto:</strong> maxserver — migración MongoDB 5.0 → 8.x (pilot local abacus)<br>
+    <strong>Fecha:</strong> 29 de junio de 2026<br>
+    <strong>Versión:</strong> 1.0<br>
+    <strong>Relacionado:</strong> <code>docs/migrate-mongo-local-pilot.md</code>
+</div>
+
+<h1>Consultas MongoDB local — MAX / Osiris</h1>
+
+<div class="info">
+    <strong>Contexto.</strong> Tras restaurar el dump PRE con
+    <code>local-pilot.sh --instance abacus</code>, MongoDB 8.x corre en Docker
+    (<code>max-platform-mongo-1</code>) expuesto en <strong>127.0.0.1:27018</strong>.
+    Cada instancia MAX tiene <strong>dos bases de datos</strong>:
+    <code>max_{tenant}</code> (datos de aplicación) y <code>osiris_{tenant}</code> (tokens OAuth JWT).
+</div>
+
+<div class="toc">
+    <strong>Índice</strong>
+    <ul>
+        <li>1. Dos formas de conectar y buscar</li>
+        <li>2. Navegación básica (show dbs, colecciones)</li>
+        <li>3. Usuarios y tokens OAuth</li>
+        <li>4. Comunidades (contexts) por hash</li>
+        <li>5. Actividades de una comunidad</li>
+        <li>6. Borrar token del usuario <code>restricted</code></li>
+        <li>7. Referencia de colecciones</li>
+    </ul>
+</div>
+
+<h2>1. Dos formas de conectar y buscar</h2>
+
+<h3>Opción A — Shell interactivo (recomendado para explorar)</h3>
+
+<p>Entras a <code>mongosh</code> dentro del contenedor y ejecutas consultas una a una.
+Usa <code>-it</code> para tener terminal interactivo.</p>
+
+<pre>cd ~/Development/Plone/max-platform
+docker compose up -d mongo
+
+# Shell interactivo (sin base concreta; eliges con "use")
+docker exec -it max-platform-mongo-1 mongosh
+
+# O directamente en la base max_abacus
+docker exec -it max-platform-mongo-1 mongosh max_abacus</pre>
+
+<p>Ejemplo de sesión interactiva:</p>
+
+<pre>&gt; show dbs
+admin         40.00 KiB
+config       108.00 KiB
+local         72.00 KiB
+max_abacus    12.34 MiB
+osiris_abacus  1.23 MiB
+
+&gt; use max_abacus
+switched to db max_abacus
+
+&gt; show collections
+activity
+contexts
+conversations
+messages
+security
+tokens
+users
+
+&gt; db.users.findOne()
+&gt; db.contexts.find().limit(3).pretty()</pre>
+
+<div class="info">
+    <strong>Cuándo usarla:</strong> exploración manual, probar filtros, ver documentos con
+    <code>.pretty()</code>, contar con <code>.count()</code> o <code>countDocuments()</code>.
+</div>
+
+<h3>Opción B — Comando único desde el host (scripts / CI / copiar-pegar rápido)</h3>
+
+<p>Ejecutas una sola consulta con <code>--eval</code> <strong>sin</strong> <code>-it</code>
+(importante en scripts y en entornos sin TTY).</p>
+
+<pre># Token OAuth de un usuario (base osiris, NO max)
+docker exec max-platform-mongo-1 mongosh osiris_abacus \
+  --eval "db.tokens.find({'username':'ulearn.user1'}).pretty()"
+
+# Un usuario de ejemplo
+docker exec max-platform-mongo-1 mongosh max_abacus \
+  --eval "db.users.findOne()"
+
+# Contar actividades de una comunidad por hash
+docker exec max-platform-mongo-1 mongosh max_abacus \
+  --eval "db.activity.find({'contexts.hash':'90ef9326a8e281017802e27565b0224094d91a99'}).count()"</pre>
+
+<div class="info">
+    <strong>Cuándo usarla:</strong> verificación rápida tras restore, automatizar en scripts,
+    pegar en terminal sin entrar al shell interactivo.
+</div>
+
+<h3>Opción C — mongosh instalado en el host (alternativa)</h3>
+
+<p>Si tienes MongoDB Shell instalado localmente, conectas al puerto publicado por Docker:</p>
+
+<pre>mongosh mongodb://127.0.0.1:27018/max_abacus
+
+# Equivalente
+mongosh --host 127.0.0.1 --port 27018 max_abacus</pre>
+
+<p>Misma sintaxis de consultas que en las opciones A y B; solo cambia cómo te conectas.</p>
+
+<table>
+    <tr>
+        <th>Opción</th>
+        <th>Comando clave</th>
+        <th>Ideal para</th>
+    </tr>
+    <tr>
+        <td><strong>A — Interactivo</strong></td>
+        <td><code>docker exec -it max-platform-mongo-1 mongosh max_abacus</code></td>
+        <td>Explorar, probar filtros, sesiones largas</td>
+    </tr>
+    <tr>
+        <td><strong>B — One-shot</strong></td>
+        <td><code>docker exec max-platform-mongo-1 mongosh max_abacus --eval "..."</code></td>
+        <td>Scripts, checks rápidos post-restore</td>
+    </tr>
+    <tr>
+        <td><strong>C — Host</strong></td>
+        <td><code>mongosh mongodb://127.0.0.1:27018/max_abacus</code></td>
+        <td>Quien ya tiene mongosh en el Mac/Linux</td>
+    </tr>
+</table>
+
+<div class="page-break"></div>
+
+<h2>2. Navegación básica</h2>
+
+<pre>show dbs
+
+use max_abacus
+show collections
+
+# Cambiar a Osiris (tokens OAuth)
+use osiris_abacus
+show collections</pre>
+
+<p>Colecciones típicas en <code>max_abacus</code> tras restore PRE:</p>
+
+<pre>activity
+contexts
+conversations
+messages
+security
+tokens          # push devices (iOS/Android) — NO son tokens OAuth
+users</pre>
+
+<p>En <code>osiris_abacus</code> solo suele aparecer:</p>
+
+<pre>tokens          # JWT OAuth: username, scope, expire_time, ...</pre>
+
+<h2>3. Usuarios y tokens OAuth</h2>
+
+<h3>Ver un usuario</h3>
+
+<pre>use max_abacus
+db.users.findOne()
+db.users.find({'username': 'ulearn.user2'}).pretty()
+db.users.countDocuments()</pre>
+
+<h3>Token OAuth de un usuario (base osiris)</h3>
+
+<pre>use osiris_abacus
+db.tokens.find({'username': 'ulearn.user1'}).pretty()</pre>
+
+<p>Desde el host (one-shot):</p>
+
+<pre>docker exec max-platform-mongo-1 mongosh osiris_abacus \
+  --eval "db.tokens.find({'username':'ulearn.user1'})"</pre>
+
+<div class="warning">
+    <strong>Importante:</strong> los tokens OAuth viven en <code>osiris_{tenant}</code>.
+    La colección <code>tokens</code> dentro de <code>max_{tenant}</code> es para
+    <strong>dispositivos push</strong> (APNs/FCM), no para login OAuth.
+</div>
+
+<h2>4. Comunidades (contexts) por hash</h2>
+
+<p>Cada comunidad tiene un campo <code>hash</code> único. Para ver la ficha de una comunidad:</p>
+
+<pre>use max_abacus
+db.contexts.find({'hash': '90ef9326a8e281017802e27565b0224094d91a99'}).pretty()</pre>
+
+<p>Devuelve <code>displayName</code>, <code>url</code>, <code>tags</code>, permisos, etc.</p>
+
+<h2>5. Actividades de una comunidad</h2>
+
+<h3>Número de actividades</h3>
+
+<pre>use max_abacus
+db.activity.find({'contexts.hash': '90ef9326a8e281017802e27565b0224094d91a99'}).count()</pre>
+
+<p>En mongosh reciente también:</p>
+
+<pre>db.activity.countDocuments({'contexts.hash': '90ef9326a8e281017802e27565b0224094d91a99'})</pre>
+
+<h3>Listar actividades</h3>
+
+<pre>db.activity.find({'contexts.hash': '90ef9326a8e281017802e27565b0224094d91a99'}).pretty()</pre>
+
+<h3>Ejemplo — comunidad UPC (hash de referencia)</h3>
+
+<pre>db.activity.find({'contexts.hash': '11ff07d42e9d2ef40d673c76d07c38741d2d9f1c'}).pretty()</pre>
+
+<h3>Actividades por autor (displayName)</h3>
+
+<pre>db.activity.find({'actor.displayName': 'jtomasp'}).pretty()</pre>
+
+<h2>6. Borrar token del usuario <code>restricted</code></h2>
+
+<div class="danger">
+    <strong>Solo en entorno local / PRE de prueba.</strong> No ejecutar en producción sin
+    ventana de mantenimiento y backup. Borrar el token fuerza re-autenticación del usuario
+    de servicio <code>restricted</code> (Chandler / integraciones).
+</div>
+
+<p>Ejemplo documentado con instancia <code>miranza</code> (mismo procedimiento en cualquier tenant):</p>
+
+<pre>show dbs
+
+use osiris_miranza
+
+# Opcional: inspeccionar una conversación concreta en max
+use max_miranza
+db.conversations.find({"_id": ObjectId("5b17ff914496403dcb36a118")})
+
+# Volver a osiris — comprobar tokens del restricted
+use osiris_miranza
+db.tokens.find({"username": "restricted"})   // debe haber solo 1
+
+# Borrar (legacy API; en mongosh moderno: deleteMany)
+db.tokens.remove({"username": "restricted"})</pre>
+
+<p>Equivalente en mongosh 2.x:</p>
+
+<pre>db.tokens.deleteMany({"username": "restricted"})</pre>
+
+<p>Para <strong>abacus</strong> en local, sustituye <code>miranza</code> por <code>abacus</code>:</p>
+
+<pre>use osiris_abacus
+db.tokens.find({"username": "restricted"})
+db.tokens.deleteMany({"username": "restricted"})</pre>
+
+<div class="page-break"></div>
+
+<h2>7. Referencia de colecciones</h2>
+
+<table>
+    <tr>
+        <th>Base</th>
+        <th>Colección</th>
+        <th>Contenido</th>
+    </tr>
+    <tr>
+        <td><code>max_{tenant}</code></td>
+        <td><code>users</code></td>
+        <td>Usuarios, suscripciones, conversaciones activas</td>
+    </tr>
+    <tr>
+        <td><code>max_{tenant}</code></td>
+        <td><code>contexts</code></td>
+        <td>Comunidades / espacios (hash, url, permisos)</td>
+    </tr>
+    <tr>
+        <td><code>max_{tenant}</code></td>
+        <td><code>activity</code></td>
+        <td>Activity Stream (comentarios, likes, publicaciones)</td>
+    </tr>
+    <tr>
+        <td><code>max_{tenant}</code></td>
+        <td><code>conversations</code></td>
+        <td>Chats / hilos de mensajería</td>
+    </tr>
+    <tr>
+        <td><code>max_{tenant}</code></td>
+        <td><code>messages</code></td>
+        <td>Mensajes de chat</td>
+    </tr>
+    <tr>
+        <td><code>max_{tenant}</code></td>
+        <td><code>tokens</code></td>
+        <td>Tokens push móvil (≠ OAuth)</td>
+    </tr>
+    <tr>
+        <td><code>max_{tenant}</code></td>
+        <td><code>security</code></td>
+        <td>Roles ACL</td>
+    </tr>
+    <tr>
+        <td><code>osiris_{tenant}</code></td>
+        <td><code>tokens</code></td>
+        <td>JWT OAuth (<code>username</code>, <code>scope</code>, caducidad)</td>
+    </tr>
+</table>
+
+<h2>Verificación rápida post-restore (abacus)</h2>
+
+<pre>cd ~/Development/Plone/maxserver
+python3 scripts/migrate-mongo/verify-counts.py \
+  --instance abacus --host 127.0.0.1 --port 27018
+
+./scripts/migrate-mongo/upgrade-check.sh</pre>
+
+<p>Salida esperada (ejemplo pilot PRE abacus):</p>
+
+<pre>users: 1056
+activity: 26391
+contexts: 13
+tokens: 1604
+Versión servidor: 8.0.9</pre>
+
+<div class="footer-note">
+    Generado para el pilot local documentado en <code>docs/migrate-mongo-local-pilot.md</code>.
+    Contenedor: <code>max-platform-mongo-1</code> · Puerto host: <code>27018</code> · MongoDB 8.0.9.
+</div>
+
+</body>
+</html>

@@ -1,0 +1,9 @@
+{
+  "_generated_at": "2026-06-25T11:34:00.816Z",
+  "_note": "Mètriques brownfield; coverage des de parts/coverage/ si existeix, sinó null",
+  "coverage": 89,
+  "lint_warnings": 222,
+  "lint_errors": 0,
+  "security_high": 39,
+  "a11y_serious": 0
+}

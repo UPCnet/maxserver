@@ -1,0 +1,22 @@
+{
+  "mode": "brownfield",
+  "status": "ratchet",
+  "captured_commit": "7f4b846",
+  "captured_at": "2026-06-25",
+  "thresholds": {
+    "coverage_min": 89,
+    "lint_max_warnings": 222,
+    "lint_max_errors": 0,
+    "security_max_high": 39,
+    "a11y_max_serious": 0
+  },
+  "known_bugs": [],
+  "quarantine": [
+    "src/bigmax",
+    "src/max.ui.js",
+    "src/gummanager.libs",
+    "src/utalk-python-client",
+    "src/rabbitmq_auth_backend_max",
+    "src/rabbitmq-stomp"
+  ]
+}

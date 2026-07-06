@@ -1,0 +1,24 @@
+---
+description: Config del projecte maxserver (mode brownfield)
+alwaysApply: true
+---
+
+# Projecte: maxserver · mode **brownfield**
+
+Adoptat amb `adopt-harness.sh` sobre un repo en producció. Detall: `.harness/config.json`.
+Metodologia completa: [`recursos/HARNESS-BROWNFIELD.md`](../../recursos/HARNESS-BROWNFIELD.md).
+
+## Regles del mode brownfield
+
+- **No-disrupció:** la governança és additiva; no es reescriu codi en bloc.
+- **Layout:** `unified` — un sol repo git; el codi es queda on és (in-place).
+- **Capes:** codi a l'arrel del repo; gating de qualitat via **ratchet** (no per `<capa>/init.sh`).
+- **Gate ratchet:** `init.sh` compara `.harness/metrics.json` amb `.harness/baseline.json`;
+  el codi nou **no pot empitjorar** el baseline. Estrènyer: `./scripts/harness-baseline.py capture --tighten`.
+- **Tipus de feina:** `feat` | `fix` | `debt` | `chore` (camp `type` a `feature_list.json`).
+- **Tocar codi en quarantena** → test de caracterització + spec mínim abans de modificar.
+- **Agents de disseny** ACTIUS (`lead-designer`, `ui-interpreter`, `accessibility`).
+
+## Primer paso
+
+Cursor Agent → «mapea el proyecto existente» (Fase 1: discovery + baseline).

@@ -1,0 +1,199 @@
+{
+  "info": {
+    "name": "MAX abacus local (feature 5)",
+    "description": "OAuth + lectura Mongo contra stack max-platform local.\n\nVariables:\n- `auth_base` → http://localhost:8080\n- `api_base` → http://localhost:8000\n- `instance` → abacus\n- `username` → ulearn.user1\n- `password` → (LDAP real; no commitear)\n\nFlujo: 1) OAuth token → 2) checktoken → 3) people/timeline/activities",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {"key": "auth_base", "value": "http://localhost:8080"},
+    {"key": "api_base", "value": "http://localhost:8000"},
+    {"key": "instance", "value": "abacus"},
+    {"key": "username", "value": "ulearn.user1"},
+    {"key": "password", "value": "UUser1"},
+    {"key": "access_token", "value": ""}
+  ],
+  "item": [
+    {
+      "name": "1 — Health",
+      "item": [
+        {
+          "name": "max-auth health",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{auth_base}}/health"
+          }
+        },
+        {
+          "name": "max-api health",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{api_base}}/health"
+          }
+        },
+        {
+          "name": "tenant info (public)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{api_base}}/{{instance}}/info"
+          }
+        }
+      ]
+    },
+    {
+      "name": "2 — OAuth",
+      "item": [
+        {
+          "name": "POST token (password grant)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "  var j = pm.response.json();",
+                  "  pm.collectionVariables.set('access_token', j.access_token);",
+                  "  pm.test('access_token present', function () {",
+                  "    pm.expect(j.access_token).to.be.a('string').and.not.empty;",
+                  "  });",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {"key": "Content-Type", "value": "application/x-www-form-urlencoded"}
+            ],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {"key": "grant_type", "value": "password"},
+                {"key": "username", "value": "{{username}}"},
+                {"key": "password", "value": "{{password}}"},
+                {"key": "scope", "value": "widgetcli"}
+              ]
+            },
+            "url": "{{auth_base}}/{{instance}}/token"
+          }
+        },
+        {
+          "name": "POST checktoken",
+          "request": {
+            "method": "POST",
+            "header": [
+              {"key": "Content-Type", "value": "application/x-www-form-urlencoded"}
+            ],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {"key": "access_token", "value": "{{access_token}}"},
+                {"key": "username", "value": "{{username}}"},
+                {"key": "scope", "value": "widgetcli"}
+              ]
+            },
+            "url": "{{auth_base}}/{{instance}}/checktoken"
+          }
+        },
+        {
+          "name": "token — invalid password (expect 400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {"key": "Content-Type", "value": "application/x-www-form-urlencoded"}
+            ],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {"key": "grant_type", "value": "password"},
+                {"key": "username", "value": "{{username}}"},
+                {"key": "password", "value": "wrong-password-on-purpose"},
+                {"key": "scope", "value": "widgetcli"}
+              ]
+            },
+            "url": "{{auth_base}}/{{instance}}/token"
+          }
+        }
+      ]
+    },
+    {
+      "name": "3 — max-api (OAuth headers)",
+      "item": [
+        {
+          "name": "GET people/{username}",
+          "request": {
+            "method": "GET",
+            "header": [
+              {"key": "X-Oauth-Token", "value": "{{access_token}}"},
+              {"key": "X-Oauth-Username", "value": "{{username}}"},
+              {"key": "X-Oauth-Scope", "value": "widgetcli"}
+            ],
+            "url": "{{api_base}}/{{instance}}/people/{{username}}"
+          }
+        },
+        {
+          "name": "GET people/{username}/timeline",
+          "request": {
+            "method": "GET",
+            "header": [
+              {"key": "X-Oauth-Token", "value": "{{access_token}}"},
+              {"key": "X-Oauth-Username", "value": "{{username}}"},
+              {"key": "X-Oauth-Scope", "value": "widgetcli"}
+            ],
+            "url": {
+              "raw": "{{api_base}}/{{instance}}/people/{{username}}/timeline?limit=10",
+              "host": ["{{api_base}}"],
+              "path": ["{{instance}}", "people", "{{username}}", "timeline"],
+              "query": [{"key": "limit", "value": "10"}]
+            }
+          }
+        },
+        {
+          "name": "GET people/{username}/activities",
+          "request": {
+            "method": "GET",
+            "header": [
+              {"key": "X-Oauth-Token", "value": "{{access_token}}"},
+              {"key": "X-Oauth-Username", "value": "{{username}}"},
+              {"key": "X-Oauth-Scope", "value": "widgetcli"}
+            ],
+            "url": {
+              "raw": "{{api_base}}/{{instance}}/people/{{username}}/activities?limit=10",
+              "host": ["{{api_base}}"],
+              "path": ["{{instance}}", "people", "{{username}}", "activities"],
+              "query": [{"key": "limit", "value": "10"}]
+            }
+          }
+        },
+        {
+          "name": "GET people/{username}/avatar",
+          "request": {
+            "method": "GET",
+            "header": [
+              {"key": "X-Oauth-Token", "value": "{{access_token}}"},
+              {"key": "X-Oauth-Username", "value": "{{username}}"},
+              {"key": "X-Oauth-Scope", "value": "widgetcli"}
+            ],
+            "url": "{{api_base}}/{{instance}}/people/{{username}}/avatar"
+          }
+        },
+        {
+          "name": "GET contexts/{hash} (Corporativa Abacus)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {"key": "X-Oauth-Token", "value": "{{access_token}}"},
+              {"key": "X-Oauth-Username", "value": "{{username}}"},
+              {"key": "X-Oauth-Scope", "value": "widgetcli"}
+            ],
+            "url": "{{api_base}}/{{instance}}/contexts/9ae6188bb81ce6c6d2dda4c5402ea7b64080915a"
+          }
+        }
+      ]
+    }
+  ]
+}

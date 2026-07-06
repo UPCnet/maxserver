@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+    <meta charset="UTF-8">
+    <title>Renovació tecnològica MAX + uShare — Presentació infraestructures</title>
+    <style>
+        @page {
+            margin: 0.8cm;
+            size: A4 landscape;
+        }
+        @media print {
+            * {
+                -webkit-print-color-adjust: exact !important;
+                color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+            body {
+                margin: 0 !important;
+                padding: 0 !important;
+                font-size: 11pt !important;
+                line-height: 1.3 !important;
+            }
+            .slide {
+                page-break-after: always !important;
+                page-break-inside: avoid !important;
+                height: 18cm !important;
+                padding: 1.2cm !important;
+                margin: 0 !important;
+                display: block !important;
+                overflow: hidden !important;
+                box-sizing: border-box !important;
+            }
+            .slide:last-child {
+                page-break-after: avoid !important;
+            }
+            .footer-note {
+                position: absolute !important;
+                bottom: 0.3cm !important;
+                left: 1cm !important;
+                right: 1cm !important;
+                font-size: 8pt !important;
+            }
+            /* Evitar pàgines buides */
+            .slide-meta, .decision-box, .highlight-box, .warning-box {
+                page-break-inside: avoid !important;
+            }
+            /* Reduir espais verticals */
+            h1, h2, h3 {
+                margin-top: 0 !important;
+            }
+            ul, ol, table {
+                margin-top: 8px !important;
+                margin-bottom: 12px !important;
+            }
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            line-height: 1.4;
+            color: #333;
+            max-width: 100%;
+            margin: 0;
+            padding: 0;
+            background: white;
+            font-size: 14pt;
+        }
+        .slide {
+            min-height: 85vh;
+            padding: 30px;
+            display: block;
+            page-break-after: always;
+            box-sizing: border-box;
+            overflow: visible;
+        }
+        .slide:last-child { page-break-after: auto; }
+
+        /* Títols slides */
+        .slide h1 {
+            color: #1a365d;
+            border-bottom: 4px solid #3182ce;
+            padding-bottom: 15px;
+            font-size: 32pt;
+            margin-bottom: 25px;
+            text-align: center;
+            margin-top: 0;
+        }
+        .slide h2 {
+            color: #2c5282;
+            font-size: 24pt;
+            border-left: 6px solid #3182ce;
+            padding-left: 20px;
+            margin-bottom: 20px;
+            margin-top: 0;
+        }
+        .slide h3 {
+            color: #2d3748;
+            font-size: 18pt;
+            margin-bottom: 15px;
+            margin-top: 15px;
+        }
+
+        @media print {
+            .slide h1 {
+                font-size: 28pt !important;
+                margin-bottom: 20px !important;
+            }
+            .slide h2 {
+                font-size: 22pt !important;
+                margin-bottom: 15px !important;
+            }
+            .slide h3 {
+                font-size: 16pt !important;
+                margin-bottom: 10px !important;
+            }
+        }
+
+        /* Taules */
+        table {
+            border-collapse: collapse;
+            width: 100%;
+            margin: 15px 0;
+            font-size: 11pt;
+        }
+        th, td {
+            border: 1px solid #cbd5e0;
+            padding: 10px 12px;
+            text-align: left;
+            vertical-align: top;
+            line-height: 1.3;
+        }
+        th {
+            background-color: #3182ce;
+            color: white;
+            font-weight: bold;
+        }
+        tr:nth-child(even) { background-color: #f7fafc; }
+
+        @media print {
+            table {
+                font-size: 10pt !important;
+                margin: 10px 0 !important;
+            }
+            th, td {
+                padding: 8px 10px !important;
+                line-height: 1.2 !important;
+            }
+        }
+
+        /* Boxes especials */
+        .decision-box {
+            background: #ebf8ff;
+            border: 3px solid #3182ce;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 15px 0;
+            text-align: center;
+            page-break-inside: avoid;
+        }
+        .decision-box strong {
+            color: #1a365d;
+            font-size: 16pt;
+            display: block;
+            margin-bottom: 12px;
+        }
+        .highlight-box {
+            background: #f0fff4;
+            border-left: 6px solid #38a169;
+            padding: 15px;
+            margin: 12px 0;
+            font-size: 14pt;
+            page-break-inside: avoid;
+        }
+        .warning-box {
+            background: #fff5f5;
+            border-left: 6px solid #e53e3e;
+            padding: 15px;
+            margin: 12px 0;
+            page-break-inside: avoid;
+        }
+
+        @media print {
+            .decision-box {
+                padding: 15px !important;
+                margin: 10px 0 !important;
+                font-size: 12pt !important;
+            }
+            .decision-box strong {
+                font-size: 14pt !important;
+                margin-bottom: 8px !important;
+            }
+            .highlight-box, .warning-box {
+                padding: 12px !important;
+                margin: 8px 0 !important;
+                font-size: 12pt !important;
+            }
+        }
+
+        /* Llistes */
+        ul, ol {
+            margin-left: 25px;
+            font-size: 13pt;
+            margin-top: 10px;
+            margin-bottom: 15px;
+        }
+        li {
+            margin-bottom: 8px;
+            line-height: 1.4;
+        }
+
+        @media print {
+            ul, ol {
+                font-size: 11pt !important;
+                margin-left: 20px !important;
+            }
+            li {
+                margin-bottom: 6px !important;
+                line-height: 1.3 !important;
+            }
+        }
+
+        /* Codi i pre */
+        pre {
+            background: #2d3748;
+            color: #e2e8f0;
+            padding: 15px;
+            border-radius: 6px;
+            font-size: 10pt;
+            overflow-x: auto;
+            white-space: pre-wrap;
+            margin: 12px 0;
+            page-break-inside: avoid;
+            line-height: 1.2;
+        }
+
+        @media print {
+            pre {
+                background: #f8f9fa !important;
+                color: #2d3748 !important;
+                border: 2px solid #e2e8f0 !important;
+                padding: 12px !important;
+                font-size: 9pt !important;
+                margin: 8px 0 !important;
+                line-height: 1.1 !important;
+            }
+        }
+        code {
+            background: #edf2f7;
+            padding: 3px 6px;
+            border-radius: 4px;
+            font-size: 12pt;
+        }
+
+        /* Meta info slides */
+        .slide-meta {
+            background: #edf2f7;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+            font-size: 12pt;
+            text-align: center;
+        }
+
+        /* Footer notes */
+        .footer-note {
+            position: absolute;
+            bottom: 20px;
+            left: 40px;
+            right: 40px;
+            border-top: 1px solid #e2e8f0;
+            padding-top: 10px;
+            font-size: 10pt;
+            color: #718096;
+            text-align: center;
+        }
+
+        /* Responsive per pantalla */
+        @media screen {
+            .slide {
+                border: 1px solid #e2e8f0;
+                margin-bottom: 30px;
+                box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            }
+        }
+    </style>
+</head>
+<body>
+
+<!-- Slide 1: Portada -->
+<div class="slide">
+    <div class="slide-meta">
+        <strong>Presentació:</strong> Renovació tecnològica MAX + uShare Comunitats<br>
+        <strong>Audiència:</strong> Infraestructures UPCnet<br>
+        <strong>Data:</strong> 1 de juliol de 2026<br>
+        <strong>Durada:</strong> 15–20 min + Q&A
+    </div>
+
+    <h1>Renovació tecnològica<br>MAX + uShare Comunitats</h1>
+
+    <div class="decision-box">
+        <strong>Proposta d'arquitectura per a infraestructures</strong>
+        Modernització completa del stack tecnològic:<br>
+        <strong>maxserver</strong> (Python 2.7 / Pyramid 1.5 → Python 3.12 / FastAPI) + <strong>uShare</strong> (Plone 5.2 / Classic + Bootstrap 3 + AngularJS → Plone 6 + Volto 6  )
+    </div>
+
+    <div style="text-align: center; margin-top: 40px; font-size: 12pt;">
+        <strong>Documents de referència:</strong><br>
+        📄 <code>decision-maxserver-renovacio.pdf</code><br>
+        📄 <code>decision-plone6-volto.pdf</code><br>
+        📄 Pla MongoDB vs PostgreSQL
+    </div>
+
+    <div class="footer-note">
+        UPCnet — Infraestructures | MongoDB vs PostgreSQL serà la primera pregunta → slide 6 dedicat
+    </div>
+</div>
+
+<!-- Slide 2: Per què ara -->
+<div class="slide">
+    <h2>Per què cal decidir ara</h2>
+
+    <ul style="font-size: 16pt; line-height: 1.6;">
+        <li><strong>EOL crític:</strong> Python 2.7, AngularJS 1.x, RabbitMQ 3.3.5 → sense patches de seguretat</li>
+
+        <li><strong>Impacte en producció:</strong> ~12 dominis Hub actius + ushare + integracions Plone en risc</li>
+
+        <li><strong>Lift-and-shift no resol el problema:</strong> migrar infra sense modernitzar codi = doble migració costosa</li>
+
+        <li><strong>Moment natural:</strong> canvi d'infraestructura (everdell/chandler/Docker) + modernització runtime junts</li>
+    </ul>
+
+    <div class="warning-box" style="margin-top: 50px;">
+        <strong>Risc:</strong> Cada mes que passa augmenta l'exposició de seguretat i la dificultat de trobar perfils que mantinguin codi Python 2.7 + AngularJS legacy.
+    </div>
+</div>
+
+<!-- Slide 3: Què es renova (visió global) -->
+<div class="slide">
+    <h2>Què es renova — Visió global</h2>
+
+    <pre style="font-size: 12pt; background: #f8f9fa; color: #2d3748; border: 2px solid #e2e8f0;">
+Clients                    Plataformes                 Dades
+─────────                 ──────────────              ───────
+
+┌─────────────┐          ┌──────────────┐            ┌─────────────┐
+│ ushare      │ ────────▶│ uShare       │ ──────────▶│ ZODB        │
+│ (Ionic)     │          │ Plone 6      │            │ multi-tenant│
+└─────────────┘          │ + Volto      │            │ ~151 MPs    │
+                         └──────────────┘            └─────────────┘
+┌─────────────┐                   │
+│ Widget MAX  │                   │ syncacl
+│ (Vite/TS)   │ ──────────────────┼─────────┐
+└─────────────┘                   │         │
+                                  ▼         ▼
+┌─────────────┐          ┌──────────────┐            ┌─────────────┐
+│ Volto web   │ ────────▶│ MAX stack    │ ──────────▶│ MongoDB     │
+│ (React)     │          │ FastAPI      │            │ max_*       │
+└─────────────┘          │ + WebSocket  │            │ osiris_*    │
+                         │ + Redis      │            │ (~12 DBs)   │
+                         └──────────────┘            └─────────────┘
+    </pre>
+
+    <div class="highlight-box">
+        <strong>Dues renovacions coordinades, bases de dades diferents per domini:</strong><br>
+        • Plone → <strong>ZODB</strong> (contingut, comunitats, ACL)<br>
+        • MAX → <strong>MongoDB</strong> (activity stream, xat, OAuth tokens)
+    </div>
+</div>
+
+<!-- Slide 4: maxserver abans → després -->
+<div class="slide">
+    <h2>maxserver: abans → després</h2>
+
+    <table>
+        <tr><th style="width: 50%">Avui (legacy)</th><th style="width: 50%">Objectiu (modern)</th></tr>
+        <tr><td>Python 2.7 + Pyramid 1.5</td><td><strong>Python 3.12 + FastAPI</strong></td></tr>
+        <tr><td>Osiris OAuth casolà</td><td><strong>max-auth FastAPI</strong> (adapter Osiris + Azure/LDAP)</td></tr>
+        <tr><td><strong>RabbitMQ 3.3.5</strong> + STOMP + plugins Erlang custom</td><td><strong>WebSocket gateway (FastAPI) + Redis (Docker)</strong></td></tr>
+        <tr><td>maxbunny multiprocess</td><td><strong>Celery 5 workers (Python) + Redis (Docker)</strong></td></tr>
+        <tr><td>zc.buildout + supervisord</td><td><strong>Docker Compose / Kubernetes</strong></td></tr>
+        <tr><td>Hub Pyramid + AngularJS + ZODB</td><td><strong>hub-api FastAPI</strong> + config Mongo</td></tr>
+        <tr><td>Widget jQuery/STOMP</td><td>Widget modern <strong>(Vite: build ràpid, TypeScript: tipat estàtic)</strong> o adapter temporal</td></tr>
+        <tr><td>MongoDB 5.0.32</td><td><strong>MongoDB 8</strong> (mateix model, mongodump/restore)</td></tr>
+    </table>
+
+    <div class="highlight-box" style="margin-top: 30px;">
+        <strong>Punt clau:</strong> MongoDB es manté com a motor, només s'actualitza la versió. El model documental (activity streams, subscripcions embed) no canvia.
+    </div>
+
+    <div class="footer-note">
+        Font: secció 5 de decision-maxserver-renovacio.html
+    </div>
+</div>
+
+<!-- Slide 5: uShare abans → després -->
+<div class="slide">
+    <h2>uShare: abans → després</h2>
+
+    <table>
+        <tr><th style="width: 50%">Avui (legacy)</th><th style="width: 50%">Objectiu (modern)</th></tr>
+        <tr><td>Plone 5.2 + Classic + Bootstrap 3 + AngularJS</td><td><strong>Plone 6 + Volto 6</strong> (React)</td></tr>
+        <tr><td>~20 portlets per comunitat</td><td>~20 <strong>blocks Volto</strong> (<code>uShare6.volto</code>)</td></tr>
+        <tr><td><code>@api/*</code> per ushare</td><td>Mantenir durant transició → migració gradual a <code>plone.restapi</code></td></tr>
+        <tr><td>ZODB ~151 mount points</td><td><strong>Mateix ZODB</strong> migrat (contingut preservat)</td></tr>
+        <tr><td>MAX widget jQuery</td><td>Block Volto timeline + xat (coord. maxserver)</td></tr>
+    </table>
+
+    <div style="margin-top: 30px; display: flex; gap: 30px;">
+        <div style="flex: 1;">
+            <h3>Multi-tenant preservat</h3>
+            <ul>
+                <li>APDCAT, Provital, GICAR</li>
+                <li>~151 mount points</li>
+                <li>Migració ZODB directa</li>
+            </ul>
+        </div>
+        <div style="flex: 1;">
+            <h3>UX moderna</h3>
+            <ul>
+                <li>Editor de blocs natiu</li>
+                <li>React/Volto oficial Plone</li>
+                <li>Homepages configurables</li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="footer-note">
+        Font: decision-plone6-volto.html
+    </div>
+</div>
+
+<!-- Slide 6: MongoDB vs PostgreSQL (slide clau) -->
+<div class="slide">
+    <h2>MongoDB vs PostgreSQL — Resposta directa</h2>
+
+    <div class="decision-box" style="text-align: left; margin-bottom: 25px;">
+        <strong style="font-size: 20pt; text-align: center;">Missatge clau</strong>
+        No és una preferència de vendor: el model de dades MAX és <strong>documental</strong> i està acoblat al codi. Canviar a PostgreSQL implica <strong>reescriure l'aplicació</strong>, no només canviar el motor.
+    </div>
+
+    <div style="display: flex; gap: 30px;">
+        <div style="flex: 1;">
+            <h3>Per què MongoDB (4 raons):</h3>
+            <ol>
+                <li><strong>Model natiu documental</strong> — arrays embed (<code>subscribedTo</code>, <code>replies[]</code>), queries <code>$push/$pull/$all</code></li>
+                <li><strong>Multi-tenant operatiu</strong> — DB per instància: <code>max_{client}</code> + <code>osiris_{client}</code></li>
+                <li><strong>Migració segura</strong> — Mongo 5→7/8 via mongodump/restore; <strong>dies–2 setmanes</strong></li>
+                <li><strong>PostgreSQL = reescriptura</strong> — ETL + ~90 rutes REST; <strong>6–12+ mesos</strong> extra</li>
+            </ol>
+        </div>
+        <div style="flex: 1;">
+            <table style="font-size: 11pt;">
+                <tr><th>Criteri</th><th>Mongo 5→7/8</th><th>Mongo→PG</th></tr>
+                <tr><td>Risc pèrdua dades</td><td>Molt baix (dump/restore estàndard)</td><td>Mitjà (ETL complex, validació manual)</td></tr>
+                <tr><td>Canvi codi</td><td>Mínim</td><td>Reescriptura</td></tr>
+                <tr><td>Compatibilitat</td><td>Immediata</td><td>Després paritat</td></tr>
+                <tr><td>Cost</td><td><strong>Baix</strong></td><td><strong>Alt</strong></td></tr>
+                <tr><td>Política «només PG»</td><td>No</td><td>Sí</td></tr>
+            </table>
+        </div>
+    </div>
+
+    <div class="warning-box" style="margin-top: 20px;">
+        <strong>Si infra té política «només PostgreSQL»:</strong> cal acceptar que implica el <strong>nou stack FastAPI complet</strong> (runtime upgrade), no un swap de driver al codi Python 2.7.
+    </div>
+</div>
+
+<!-- Slide 7: Per què eliminem RabbitMQ -->
+<div class="slide">
+    <h2>Per què eliminem RabbitMQ (STOMP → Redis)</h2>
+
+    <div style="display: flex; gap: 40px; align-items: flex-start;">
+        <div style="flex: 1;">
+            <h3>Problemàtica actual</h3>
+            <ul>
+                <li><strong>RabbitMQ 3.3.5:</strong> xat STOMP, cues workers</li>
+                <li><strong>Plugins Erlang custom:</strong> <code>rabbitmq_auth_backend_max</code></li>
+                <li><strong>Manteniment costós:</strong> codi Erlang específic, bus factor alt</li>
+                <li><strong>maxbunny/maxtweety:</strong> workers multiprocess, difícil escalar</li>
+            </ul>
+        </div>
+        <div style="flex: 1;">
+            <h3>Objectiu modern</h3>
+            <ul>
+                <li><strong>WebSocket gateway (FastAPI):</strong> xat temps real directe</li>
+                <li><strong>Redis pub/sub:</strong> missatges xat entre usuaris</li>
+                <li><strong>Celery workers (Python):</strong> push FCM, syncacl Plone</li>
+                <li><strong>Redis queue:</strong> cua tasques async escalable</li>
+            </ul>
+        </div>
+    </div>
+
+    <pre style="margin-top: 30px;">
+Avui                           Objectiu
+────────                       ─────────────
+
+Navegador STOMP ──┐           Navegador WebSocket ──┐
+                  │                                 │
+maxbunny ─────────┼──▶ Rabbit 3.3.5              │
+                  │    + plugins Erlang            ▼
+maxtweety ────────┘                            Redis ──▶ Celery workers
+                                                 │
+MAX API ──────────────────────────────────────────┘
+    </pre>
+
+    <div class="highlight-box">
+        <strong>Separació de responsabilitats:</strong><br>
+        • <strong>MongoDB:</strong> dades permanents (activitats, usuaris, contextos)<br>
+        • <strong>Redis:</strong> només cua temporal (xat, notificacions, tasques async)<br>
+        • Abans: RabbitMQ feia el paper que ara farà Redis
+    </div>
+</div>
+
+<!-- Slide 8: Dades a preservar -->
+<div class="slide">
+    <h2>Dades a preservar i estratègia migració</h2>
+
+    <h3>3 fonts MAX (cap pèrdua de dades)</h3>
+    <table>
+        <tr><th>Font</th><th>Contingut</th><th>Acció migració</th></tr>
+        <tr><td>MongoDB <code>max_*</code></td><td>Activitats, usuaris, xat, contexts</td><td><strong>mongodump/restore</strong></td></tr>
+        <tr><td>MongoDB <code>osiris_*</code></td><td>Tokens JWT OAuth</td><td><strong>mongodump/restore</strong> (o re-login planificat)</td></tr>
+        <tr><td><code>uSharehub_defaults.json</code> (everdell)</td><td>Config 12 dominis</td><td><strong>Seed hub-api</strong></td></tr>
+        <tr><td><code>var/avatars</code>, repository</td><td>Fitxers adjunts i avatars</td><td><strong>Migrar a GridFS (MongoDB)</strong> — eliminar fitxers del filesystem</td></tr>
+    </table>
+
+    <div class="highlight-box" style="margin-top: 30px;">
+        <strong>Regla strangler:</strong> modernitzar stack → validar a <strong>PRE</strong> → després cutover PRO<br>
+        (No migrar dades a codi no validat)
+    </div>
+
+    <h3>Entorn PRE (validació obligatòria)</h3>
+    <p><strong>6 tenants PRE disponibles:</strong> abacus, enginyersbcn, miranza, provital, xaradpd, unite</p>
+    <p><strong>URL validació:</strong> <code>hubpre.upc.edu/info</code> — proves funcionals automàtiques: OAuth, REST API, xat, push, syncacl</p>
+</div>
+
+<!-- Slide 9: Fases i dependències infra -->
+<div class="slide">
+    <h2>Fases i dependències infraestructures</h2>
+
+    <h3>maxserver — 4 fases clares</h3>
+    <table style="margin-bottom: 25px;">
+        <tr><th style="width: 15%">Fase</th><th style="width: 50%">Què fem</th><th style="width: 20%">Entorn</th><th style="width: 15%">Durada</th></tr>
+        <tr><td><strong>A</strong></td><td>Crear FastAPI nou, tests automàtics, Docker local</td><td>Desenvolupament</td><td>2–3 mesos</td></tr>
+        <tr><td><strong>B</strong></td><td>Implementar totes les funcions: API REST, OAuth, xat WebSocket, workers Celery</td><td>Desenvolupament</td><td>4–6 mesos</td></tr>
+        <tr><td><strong>C</strong></td><td>Copiar dades MongoDB PROD → PRE, provar tot funcioni (login, API, xat automàtic)</td><td><strong>PRE</strong></td><td>1 mes</td></tr>
+        <tr><td><strong>D</strong></td><td>Migrar un tenant cada cop (abacus, enginyersbcn...) amb rollback</td><td><strong>PRODUCCIÓ</strong></td><td>2 mesos</td></tr>
+    </table>
+
+    <h3>uShare Plone 6 + Volto (paral·lel)</h3>
+    <ul style="font-size: 12pt;">
+        <li><strong>Total:</strong> 11–17 mesos (independent de maxserver)</li>
+        <li><strong>Backend:</strong> Plone 6, migració ZODB, workflows (3–5 mesos)</li>
+        <li><strong>Frontend:</strong> Volto base, blocks principals (3–4 mesos)</li>
+        <li><strong>Clients:</strong> APDCAT, Provital, GICAR específic (2–3 mesos)</li>
+    </ul>
+
+    <div class="highlight-box" style="margin-top: 30px;">
+        <strong>Coordinació clau:</strong> les dues renovacions són <strong>paral·leles però coordinades</strong>. Plone continua publicant activitats via MAX REST v3 durant la transició.
+    </div>
+
+    <div style="text-align: center; margin-top: 20px; font-size: 12pt;">
+        <strong>Entregable fase C:</strong> Stack complet validat a PRE abans de tocar PRO
+    </div>
+</div>
+
+<!-- Slide 10: Què demanem a infraestructures -->
+<div class="slide">
+    <h2>Què demanem a infraestructures</h2>
+
+    <div class="decision-box">
+        <strong>Checklist concret per la reunió</strong>
+    </div>
+
+    <ol style="font-size: 15pt; line-height: 1.6;">
+        <li><strong>MongoDB 8</strong> suportat al catàleg Docker/K8s
+            <br><span style="font-size: 12pt; color: #666;">Confirmar versió exacta; no assumir «v9» sense catàleg</span></li>
+
+        <li><strong>Redis</strong> per WebSocket gateway + Celery
+            <br><span style="font-size: 12pt; color: #666;">Cluster o HA segons política infra</span></li>
+
+        <li><strong>IdPs disponibles:</strong> confirmar Azure AD / LDAP externs per max-auth</li>
+
+        <li><strong>Entorn PRE:</strong> recursos per restore Mongo + desplegament stack nou
+            <br><span style="font-size: 12pt; color: #666;">(hubpre, maxpre, oauthpre)</span></li>
+
+        <li><strong>Política bases de dades:</strong> ¿preocupació per <strong>versió/suport Mongo</strong> o <strong>política obligatòria PostgreSQL?</strong>
+            <br><span style="font-size: 12pt; color: #e53e3e;"><strong>(Aquesta resposta canvia el pla!)</strong></span></li>
+
+        <li><strong>Cutover PRO:</strong> finestra manteniment, DNS/nginx, rollback documentat per tenant</li>
+    </ol>
+</div>
+
+<!-- Slide 11: Riscos i mitigacions -->
+<div class="slide">
+    <h2>Riscos i mitigacions (vista infraestructures)</h2>
+
+    <table style="font-size: 12pt;">
+        <tr><th style="width: 40%">Risc</th><th style="width: 60%">Mitigació</th></tr>
+        <tr>
+            <td><strong>Pèrdua dades MongoDB</strong></td>
+            <td>mongodump pre-cutover; restore PRE; rollback plan documentat</td>
+        </tr>
+        <tr>
+            <td><strong>Trencar ushare/widget en producció</strong></td>
+            <td>Tests automàtics API v3 + proves funcionals PRE (6 tenants) abans de PRO</td>
+        </tr>
+        <tr>
+            <td><strong>Auth multi-IdP (Azure, LDAP)</strong></td>
+            <td>Adapter Osiris-compatible; no dependre d'IdP concret fins validar</td>
+        </tr>
+        <tr>
+            <td><strong>Desalineació Plone/MAX</strong></td>
+            <td>Contracte v3 estable; renovacions en paral·lel coordinades</td>
+        </tr>
+        <tr>
+            <td><strong>Coneixement concentrat</strong><br>(config Hub, plugins Erlang)</td>
+            <td>Config versionada + hub-api a MongoDB; eliminació plugins Erlang</td>
+        </tr>
+        <tr>
+            <td><strong>Subestimar esforç cutover</strong></td>
+            <td>Cutover per tenant (no tot alhora); rollback per instància</td>
+        </tr>
+    </table>
+
+    <div class="highlight-box" style="margin-top: 30px;">
+        <strong>Principi de seguretat:</strong> cap canvi a producció sense validació completa a PRE amb dades reals i proves funcionals automatitzades (login, API, xat, sincronització).
+    </div>
+</div>
+
+<!-- Slide 12: Conclusió + pròxims passos -->
+<div class="slide">
+    <h2>Conclusió + pròxims passos</h2>
+
+    <div class="decision-box">
+        <strong>Proposta per aprovar</strong>
+        <ul style="text-align: left; margin-top: 15px; font-size: 14pt;">
+            <li><strong>Renovació completa</strong> maxserver (opció D) + Plone 6/Volto uShare</li>
+            <li><strong>Mantenir MongoDB</strong> amb upgrade versió — no migrar a PostgreSQL (excepte nou stack)</li>
+            <li><strong>Eliminar RabbitMQ STOMP</strong> a favor de Redis + WebSocket</li>
+        </ul>
+    </div>
+
+    <div style="display: flex; gap: 25px; margin-top: 25px;">
+        <div style="flex: 1;">
+            <h3>Avantatges</h3>
+            <ul style="margin-top: 8px;">
+                <li>Stack modern amb suport</li>
+                <li>Migració dades segura</li>
+                <li>Arquitectura escalable</li>
+                <li>Eliminació deute tècnic</li>
+            </ul>
+        </div>
+        <div style="flex: 1;">
+            <h3>Pròxim pas immediat</h3>
+            <ol style="margin-top: 8px;">
+                <li><strong>Confirmar política Mongo vs PostgreSQL</strong></li>
+                <li>Versió MongoDB suportada (7/8)</li>
+                <li>Recursos PRE disponibles</li>
+                <li>Planificar spec <code>migrate_mongo_plan</code></li>
+            </ol>
+        </div>
+    </div>
+
+    <div class="highlight-box" style="margin-top: 40px; text-align: center;">
+        <strong>Cost de no fer res > Cost de la renovació</strong><br>
+        EOL del stack actual + ~12 dominis en producció + integracions crítiques
+    </div>
+
+    <div class="footer-note">
+        Documents complets: decision-maxserver-renovacio.pdf + decision-plone6-volto.pdf + pla MongoDB vs PostgreSQL
+    </div>
+</div>
+
+
+</body>
+</html>

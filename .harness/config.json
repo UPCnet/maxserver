@@ -1,0 +1,58 @@
+{
+  "project": "maxserver",
+  "template": "harness",
+  "mode": "brownfield",
+  "layout": "unified",
+  "packages": [
+    "max",
+    "osiris",
+    "hub",
+    "workers",
+    "ui",
+    "mobile",
+    "infra"
+  ],
+  "packageRoots": {
+    "max": "src/max",
+    "osiris": "src/osiris",
+    "hub": "src/ulearnhub",
+    "workers": "src/maxbunny",
+    "ui": "src/max.ui5.js",
+    "mobile": "src/ushare",
+    "infra": "."
+  },
+  "gitRemote": null,
+  "submodules": {},
+  "baseline": ".harness/baseline.json",
+  "metrics": ".harness/metrics.json",
+  "agents": {
+    "core": [
+      "leader",
+      "architect",
+      "product-owner",
+      "explorer",
+      "implementer",
+      "guard",
+      "reviewer"
+    ],
+    "optional": {
+      "design": true,
+      "ui-interpreter": true,
+      "lead-designer": true,
+      "accessibility": true
+    },
+    "enabled": [
+      "leader",
+      "architect",
+      "product-owner",
+      "explorer",
+      "implementer",
+      "guard",
+      "reviewer",
+      "ui-interpreter",
+      "lead-designer",
+      "accessibility"
+    ]
+  },
+  "created": "2026-06-22"
+}

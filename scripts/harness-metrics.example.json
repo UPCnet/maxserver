@@ -1,0 +1,8 @@
+{
+  "_comment": "Contracte de mètriques brownfield. El projecte (la seva tooling o CI) escriu .harness/metrics.json amb aquests camps. init.sh (mode ratchet) i scripts/harness-baseline.py els comparen amb .harness/baseline.json. Omet un camp si encara no el mesures: el ratchet l'ignora (llindar null).",
+  "coverage": 12.3,
+  "lint_warnings": 480,
+  "lint_errors": 0,
+  "security_high": 3,
+  "a11y_serious": 12
+}

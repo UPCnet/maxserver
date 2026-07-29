@@ -115,7 +115,7 @@
         "init.sh verde (ratchet)"
       ],
       "status": "done",
-      "notes": "MVP local abacus DONE (2026-07-02). Fixes audit RN-1/2/14/16 + G-C1 + tests + doc JWT. PRE smoke §9 diferido - checklist docs/migrate-apps-dryrun-checklist.md. HARNESS APPROVED 2026-07-02."
+      "notes": "MVP local abacus DONE (2026-07-02). Solo Fase B: GET /info + health. Admin hub (ulearnhub /api/*, UI) → features 9–11."
     },
     {
       "id": 6,
@@ -132,7 +132,7 @@
         "instances.ini restricted_user migrado por instancia",
         "init.sh verde (ratchet)"
       ],
-      "status": "spec_ready"
+      "status": "done"
     },
     {
       "id": 7,
@@ -141,14 +141,15 @@
       "title": "Migrar var/avatars + var/repository a GridFS MongoDB",
       "package": "max",
       "description": "Després del cutover Mongo PRE/PRO (feature 3, fases C/D) i smoke stack modern estable: ingestar blobs del filesystem a GridFS (buckets avatars + attachments), max-api serveix GET sense rsync. NO barrejar amb feature 3 — rsync es manté fins que aquesta feature estigui spec_ready i validada.",
-      "spec": null,
+      "spec": "specs/migrate_blobs_gridfs/spec.md",
       "acceptance": [
         "Script ingest-blobs-to-gridfs.py amb dry-run i verificació MD5 pre/post",
         "max-api: GET avatar i adjunts des de GridFS (contracte v3 inalterat)",
         "Comptador fs.files == fitxers disc per tenant pilot PRE",
         "Eliminar rsync de copy-files.sh només després sign-off ops"
       ],
-      "status": "pending"
+      "status": "done",
+      "notes": "MVP local DONE 2026-07-10. GridFS abacus+enginyersbcn; 95 tests max-api; smoke G-1..G-8 OK. Cierre sin commit git."
     },
     {
       "id": 8,
@@ -167,6 +168,105 @@
       ],
       "status": "done",
       "notes": "Spec complet 2026-07-03. PO+guard spec APPROVED. Implementació max-api RF-1..RF-13 en curs."
+    },
+    {
+      "id": 9,
+      "name": "migrate_hub_api_admin",
+      "type": "feat",
+      "title": "Hub API admin — paritat REST ulearnhub + Mongo",
+      "package": "hub",
+      "description": "Portar a hub-api (FastAPI) las APIs admin de src/ulearnhub: /api/domains, /api/users, /api/deployments, /api/components, /api/exceptions, auth OAuth headers + rol Manager, persistencia Mongo hub (sustituye ZODB), POST services/syncacl delegando a max-workers. Incluye import seed ulearnhub_defaults.json.",
+      "spec": "specs/migrate_hub_api_admin/spec.md",
+      "acceptance": [
+        "Mongo hub: collections deployments, components, domains, admin_users",
+        "Paridad rutas api_* implementadas en legacy (métodos + códigos HTTP)",
+        "Auth: X-Oauth-* + checktoken max-auth; rol Manager por dominio",
+        "POST /api/domains/{domain}/services/syncacl → max-workers process_acl (Redis, no Rabbit)",
+        "Login cookie/session o documentar equivalente para UI feature 10",
+        "GET /info generado desde Mongo o seed (contrato flat prod, 12 dominios)",
+        "Tests unitarios + contract por recurso; init.sh verde"
+      ],
+      "status": "done",
+      "notes": "Spec 2026-07-10. Impl hub-api v0.2.0 2026-07-10. PO+guard+review APPROVED. 14 tests hub-api."
+    },
+    {
+      "id": 10,
+      "name": "migrate_hub_admin_ui",
+      "type": "feat",
+      "title": "Hub admin UI — consola ULearn HUB (Angular 20)",
+      "package": "hub",
+      "description": "Reemplazar AngularJS ulearnhub por SPA Angular 20: admin root (deployments, domains, hub users, exceptions) y consola por dominio (activity stream, users, contexts, API tester) contra max-api. nginx hub.ulearn paths. Requiere feature 9.",
+      "spec": "specs/migrate_hub_admin_ui/spec.md",
+      "acceptance": [
+        "RF-1..RF-8: login/logout/sesión hub-api BFF + max-auth; smoke restricted abacus",
+        "RF-9..RF-14: admin root (deployments, domains, hub users Manager, exceptions hub)",
+        "RF-15..RF-22: consola /{domain}/ dashboard maxUI, users, contexts, API tester, exceptions MAX",
+        "RF-23..RF-26: nginx :8882 SPA + /api/ + /info + /maxui/ sin regresión feature 9",
+        "RF-27..RF-28: smoke manual abacus + enginyersbcn",
+        "RF-29..RF-32: impersonate Manager (token-bypass BFF) + exit visual",
+        "a11y login + tablas (RF-A1..RF-A10)",
+        "init.sh verde (ratchet)"
+      ],
+      "status": "done",
+      "notes": "Cerrada 2026-07-14 sin commit (sign-off usuario). hub-admin Angular 20 + hub-api BFF + paritat max-api (modifiers, HEAD, searchParams). Ver progress/review_010-migrate_hub_admin_ui.md."
+    },
+    {
+      "id": 11,
+      "name": "migrate_hubclient",
+      "type": "feat",
+      "title": "Migrar hubclient Python al nuevo hub-api",
+      "package": "hub",
+      "description": "Actualizar/portar src/hubclient para resolver dominios vía hub-api GET /info (contrato flat). Usado por maxscripts MaxClient.from_hub_domain. Puede vivir en max-platform como paquete hub-client o mantener compat en maxserver scripts.",
+      "spec": "specs/migrate_hubclient/spec.md",
+      "acceptance": [
+        "get_max_url_from_hub_domain() funciona contra hub-api local :8882",
+        "Headers X-Oauth-Domain paridad legacy",
+        "Tests con hub-api seed abacus/enginyersbcn",
+        "Documentación uso en scripts ops"
+      ],
+      "status": "done",
+      "notes": "Cerrada 2026-07-14 sin commit (sign-off usuario). max-platform/packages/hub-client v0.1.0 — flat+nested /info, HubClient X-Oauth-Domain, 11 tests. Ver progress/review_011-migrate_hubclient.md."
+    },
+    {
+      "id": 12,
+      "name": "migrate_widget_ui",
+      "type": "feat",
+      "title": "Migrar UI widget max-ui.js (Activity Stream + QUICK MESSAGES)",
+      "package": "ui",
+      "description": "Reescriptura React 18 + Vite en max-platform/packages/max-ui. 2 builds maxuiactivity + maxuichat. Paritat STOMP C-1..C-12.",
+      "spec": "specs/migrate_widget_ui/spec.md",
+      "acceptance": [
+        "CA-1: Activity cards + filtres ordenació + composer comunitats — M-1..M-8",
+        "CA-2: Xat paritat STOMP C-1..C-12 + QM nou disseny — M-9..M-16",
+        "CA-3: REST/STOMP contracte servidor inalterat",
+        "CA-4: Només 2 bundles builds/6.0.0 maxuiactivity + maxuichat",
+        "CA-5: Hub-admin embed maxuiactivity.min.js",
+        "CA-6: Sense maxui.min.js combo",
+        "CA-7: init.sh verd",
+        "CA-8: A-W1..A-W16 verificats",
+        "CA-9: Compartir (fase 4, RF-A9)"
+      ],
+      "status": "done",
+      "notes": "Cerrada 2026-07-20 sin commit maxserver (sign-off usuario). max-ui React 6.0.0 activity+chat, hub-admin embed, flag solo comunidad, polling silencioso 30s. Ver progress/review_012-migrate_widget_ui.md."
+    },
+    {
+      "id": 13,
+      "name": "migrate_ops_logging",
+      "type": "feat",
+      "title": "Logs JSON stdout → K8s → Elasticsearch (tenant, route_kind)",
+      "package": "infra",
+      "description": "JSON stdout→K8s→ES con request_id end-to-end, tenant/route_kind nginx, log_channel workers (max-workers/retries/conversations/push/syncacl paridad legacy), paquete max-logging, hub-client/hub-admin header, excepciones Hub MongoDB. max-platform.",
+      "spec": "specs/migrate_ops_logging/spec.md",
+      "acceptance": [
+        "request_id en nginx + todos servicios Python + Redis/Celery + httpx max-workers→max-api",
+        "Nginx JSON stdout tenant + route_kind + request_id; X-Request-ID propagado",
+        "Workers log_channel: max-workers, retries, conversations, push, syncacl (paridad legacy sin ficheros)",
+        "Paquete max-logging compartido; hub-client + hub-admin propagan header",
+        "Excepciones Hub Mongo (max_{tenant}.exceptions + hub.exceptions) con request_id; docs/ops-logging.md query traza única",
+        "smoke-logging.sh misma request_id nginx+max-api; init.sh verd"
+      ],
+      "status": "done",
+      "notes": "Cerrada 2026-07-29 sin commit (sign-off usuario). max-logging + request_id E2E, nginx JSON, log_channel workers, excepciones Mongo, docs/ops-logging.md. Smoke PRE Kibana defer ops. Ver progress/review_013-migrate_ops_logging.md."
     }
   ]
 }

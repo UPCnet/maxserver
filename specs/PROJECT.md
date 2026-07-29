@@ -280,6 +280,11 @@ flowchart TB
 | 6 | migrate_workers_plan | workers | Spec workers Celery (substitueix maxbunny; **sense** maxtweety) |
 | 7 | migrate_blobs_gridfs | max | GridFS avatars + attachments |
 | 8 | migrate_conversations_rest_plan | max | Paritat REST converses (widget xat complet) |
+| 9 | migrate_hub_api_admin | hub | Hub REST admin (ulearnhub `/api/*`) + Mongo + auth + syncacl |
+| 10 | migrate_hub_admin_ui | hub | Consola ULearn HUB Angular 20 (admin + dominio) |
+| 11 | migrate_hubclient | hub | Cliente Python hubclient → nuevo hub-api `/info` |
+| 12 | migrate_widget_ui | ui | Reescriptura React `max-ui.js`: activity + chat; paritat STOMP; Volto-ready |
+| 13 | migrate_ops_logging | infra | Logs JSON + request_id → ES; log_channel workers (paridad legacy) |
 
 ## 10. Decisions tancades (validació negoci 2026-06-25)
 

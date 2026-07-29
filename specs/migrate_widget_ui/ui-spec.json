@@ -1,0 +1,86 @@
+{
+  "meta": {
+    "package": "ui",
+    "packageName": "max-ui.js",
+    "feature": "migrate_widget_ui",
+    "version": "6.0.0",
+    "stack": "React 18 + TypeScript + Vite",
+    "packageLayout": "max-platform/packages/max-ui with src/activity, src/chat, src/shared",
+    "generatedAt": "2026-07-14T14:35:00+02:00",
+    "revisedAt": "2026-07-14T15:00:00+02:00",
+    "designSystem": "specs/ui-DESIGN-SYSTEM.md",
+    "primaryLocale": "ca",
+    "bundles": ["maxuiactivity", "maxuichat"],
+    "deprecatedBundles": ["maxui"],
+    "legacyPackage": "max.ui5.js"
+  },
+  "screens": [
+    {
+      "id": "activity-stream",
+      "title": "Flux d'activitat",
+      "bundle": ["maxuiactivity"],
+      "reactComponents": ["ActivityApp.tsx", "PostComposer.tsx", "ActivitySortFilters.tsx", "ActivityCard.tsx"],
+      "hostTabs": "Plone block (Activity Stream | Comunitats | Notícies) — outside widget",
+      "screenshotNew": "assets/Captura_de_pantalla_2026-07-14_a_les_14.22.05-f035a743-2681-4e4f-a160-1337baf1abe1.png"
+    },
+    {
+      "id": "quick-messages",
+      "title": "Missatges ràpids",
+      "bundle": ["maxuichat"],
+      "reactComponents": ["ChatApp.tsx", "ChatList.tsx", "ChatThread.tsx", "ChatComposer.tsx"],
+      "stompParity": "manual_chat_widget_local.md C-1..C-12",
+      "screenshotNew": "assets/Captura_de_pantalla_2026-07-14_a_les_14.01.18-3dc80acb-2220-47bf-9105-06f3ed43b3cd.png"
+    }
+  ],
+  "componentTree": {
+    "activity": {
+      "root": "ActivityApp",
+      "children": [
+        { "name": "PostComposer", "children": ["Avatar", "textarea", "UploadZone", "CommunitySelect", "CancelPublish"] },
+        { "name": "SearchBar", "children": ["searchInput", "FavoritesFilter"] },
+        { "name": "ActivitySortFilters", "children": ["recent", "valued", "flagged"], "note": "NOT Plone tabs" },
+        { "name": "LoadNewsBanner" },
+        { "name": "ActivityFeed", "children": ["ActivityCard"] }
+      ]
+    },
+    "quickMessages": {
+      "root": "ChatApp",
+      "children": [
+        { "name": "ChatListView", "children": ["ChatHeader", "ChatListItem"] },
+        { "name": "ChatThreadView", "children": ["ThreadHeader", "MessageList", "ChatComposer"] },
+        { "name": "NewChatModal" },
+        { "name": "ChatSettingsModal" }
+      ]
+    }
+  },
+  "designTokens": {
+    "colors": [
+      { "role": "primary", "hex": "#5E4AE3", "cssVar": "--max-primary" },
+      { "role": "surface-page", "hex": "#F4F5F7", "cssVar": "--max-surface-page" },
+      { "role": "surface-card", "hex": "#FFFFFF", "cssVar": "--max-surface-card" },
+      { "role": "unread", "hex": "#5E4AE3", "cssVar": "--max-unread" }
+    ],
+    "radii": [
+      { "role": "card", "value": "12px" },
+      { "role": "composer", "value": "16px" },
+      { "role": "pill", "value": "9999px" }
+    ]
+  },
+  "resolvedDecisions": {
+    "packageName": "max-ui.js",
+    "tabsInWidget": false,
+    "tabsHost": "Plone block RF-H1",
+    "sortFiltersInWidget": true,
+    "strategy": "B React rewrite single package",
+    "mustacheReuse": false,
+    "stomp": "full parity C-1..C-12 port to TypeScript",
+    "share": "phase 4 RF-A9",
+    "communitySelect": "visible on global timeline; hidden when readContext fixed"
+  },
+  "a11yNotes": [
+    "A-W2 sort filters not tabs",
+    "A-W8 aria-live timeline + unread",
+    "A-W9 all modals focus trap",
+    "A-W12 badge hit area 24px"
+  ]
+}
